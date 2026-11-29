@@ -2,6 +2,7 @@ import type { SessionClient } from '@/providers/session-client';
 import type { PaginatedResponse } from '@/models';
 import type { Enrollment } from '@/models/enrollment';
 import type { User } from '@/models/user';
+import { collectAllPages } from '@/lib/http-pagination';
 
 export interface EnrollmentDto extends Enrollment {
   className?: string | null;
@@ -52,6 +53,24 @@ export function createStudentsApi(client: Pick<SessionClient, 'request'>) {
       if (q.trim()) search.set('q', q.trim());
       return client.request<StudentsPageDto>(`/students?${search}`, { signal });
     },
+    directory: (signal?: AbortSignal) =>
+      collectAllPages<User>(
+        (page, pageSignal) =>
+          client.request<PaginatedResponse<User>>(
+            `/users?${new URLSearchParams({ role: 'student', page: String(page), pageSize: '100' })}`,
+            { signal: pageSignal }
+          ),
+        { signal }
+      ),
+    activeInClass: (classId: string, signal?: AbortSignal) =>
+      collectAllPages<StudentDto>(
+        (page, pageSignal) =>
+          client.request<StudentsPageDto>(
+            `/students?${new URLSearchParams({ classId, history: 'false', page: String(page), pageSize: '100' })}`,
+            { signal: pageSignal }
+          ),
+        { signal }
+      ),
     read: (id: string, signal?: AbortSignal) =>
       client.request<StudentDetailDto>(`/students/${encodeURIComponent(id)}`, { signal }),
     enrollments: (

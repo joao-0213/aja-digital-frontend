@@ -1,12 +1,20 @@
 'use client';
 
+import { useCallback, useMemo } from 'react';
 import { Copy, Loader2, PencilLine, RefreshCw } from 'lucide-react';
 import { Badge, Button, Dialog, ProgressBar, Textarea } from '@/components/ui';
 import { ConfirmAlert } from '@/components/shared/confirm-alert';
+import { useHttpQuery } from '@/hooks/use-http-query';
 import { countLabel, percent } from '@/lib/utils';
+import { useSession } from '@/providers/app-context';
 import { useBatchEnrollment } from '../hooks/use-batch-enrollment';
+import { useStudentsApi } from '../hooks/use-students';
 import { BatchEnrollmentResult } from './batch-enrollment-result';
 import { BatchEnrollmentItemList, BatchEnrollmentReviewSummary } from './batch-enrollment-review';
+import {
+  StudentEnrollmentPicker,
+  type StudentPickerOption
+} from './student-enrollment-picker';
 
 export function BatchEnrollmentDialog({
   classId,
@@ -46,9 +54,64 @@ export function BatchEnrollmentDialog({
     copyProblemEmails
   } = useBatchEnrollment({ classId, initialIntent, close, saved, onRefresh });
 
+  const { sessionKey } = useSession();
+  const studentsApi = useStudentsApi();
+  const directoryQuery = useHttpQuery(
+    { sessionKey, key: ['students', 'directory'] },
+    useCallback((signal) => studentsApi.directory(signal), [studentsApi]),
+    true
+  );
+  const activeInClassQuery = useHttpQuery(
+    { sessionKey, key: ['students', 'active-in-class', classId] },
+    useCallback((signal) => studentsApi.activeInClass(classId, signal), [classId, studentsApi]),
+    !!classId
+  );
+
   const { phase, rawEmails, items, progress, inputError, abortedNotice, confirmingClose } = state;
   const singleMode = items.length === 1;
   const progressPercent = percent(progress.completed, progress.total);
+
+  const enrolledEmailSet = useMemo(
+    () => new Set((activeInClassQuery.data ?? []).map((student) => student.email.toLowerCase())),
+    [activeInClassQuery.data]
+  );
+
+  const pickerOptions = useMemo<StudentPickerOption[]>(
+    () =>
+      (directoryQuery.data ?? [])
+        .filter((account) => account.active !== false)
+        .map((account) => ({
+          id: account.id,
+          name: account.name,
+          email: account.email,
+          alreadyEnrolled: enrolledEmailSet.has(account.email.toLowerCase()),
+          emailConfirmed: account.emailConfirmedAt !== null
+        })),
+    [directoryQuery.data, enrolledEmailSet]
+  );
+
+  const selectedEmailSet = useMemo(
+    () => new Set(parsed.valid.map((email) => email.toLowerCase())),
+    [parsed.valid]
+  );
+
+  const toggleStudentEmail = useCallback(
+    (email: string, checked: boolean) => {
+      const normalized = email.trim().toLowerCase();
+      if (checked) {
+        if (selectedEmailSet.has(normalized)) return;
+        const trimmed = rawEmails.trimEnd();
+        setRawEmails(trimmed ? `${trimmed}\n${email.trim()}` : email.trim());
+        return;
+      }
+      const remaining = rawEmails
+        .split(/[\s,;]+/)
+        .map((token) => token.trim())
+        .filter((token) => token && token.toLowerCase() !== normalized);
+      setRawEmails(remaining.join('\n'));
+    },
+    [rawEmails, selectedEmailSet, setRawEmails]
+  );
 
   return (
     <Dialog open onClose={closeEditor} title={`Adicionar aluno em ${className}`}>
@@ -79,10 +142,17 @@ export function BatchEnrollmentDialog({
 
           {phase === 'input' && (
             <>
-              <div className="space-y-2">
+              <StudentEnrollmentPicker
+                options={pickerOptions}
+                selectedEmails={selectedEmailSet}
+                loading={directoryQuery.loading && !directoryQuery.data}
+                onToggle={toggleStudentEmail}
+              />
+
+              <div className="space-y-2 border-t border-slate-100 pt-4">
                 <Textarea
-                  label="E-mail do aluno (ou lista de e-mails)"
-                  rows={4}
+                  label="Convidar por e-mail (ou colar lista)"
+                  rows={3}
                   placeholder="aluno@escola.edu.br"
                   value={rawEmails}
                   onChange={(event) => setRawEmails(event.target.value)}
@@ -95,7 +165,9 @@ export function BatchEnrollmentDialog({
                   aria-describedby="batch-email-hint"
                 />
                 <p id="batch-email-hint" className="text-xs leading-5 text-slate-500">
-                  Separe vários e-mails por linha, vírgula, ponto e vírgula ou espaço.
+                  Selecione acima ou informe e-mails separados por linha, vírgula, ponto e vírgula
+                  ou espaço. Contas já cadastradas são vinculadas automaticamente; novos e-mails
+                  recebem convite.
                 </p>
               </div>
 
