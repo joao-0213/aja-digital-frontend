@@ -7,12 +7,11 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { cn } from '@/lib/utils';
 // @ts-expect-error ESM script without declaration file
-import { checkStaticExport, extractRoutesFromMatrix } from '../scripts/check-static-export.mjs';
+import { checkStaticExport, productRoutes } from '../scripts/check-static-export.mjs';
 // @ts-expect-error ESM script without declaration file
 import { discoverTestFiles } from '../scripts/run-tests.mjs';
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const matrixPath = path.join(projectRoot, 'docs', 'http', 'route-matrix.md');
 
 test('Node test runner resolves @/ alias without explicit .ts extension and discovers tests deterministically', () => {
   assert.equal(cn('px-2', false && 'hidden', 'py-1'), 'px-2 py-1');
@@ -27,32 +26,13 @@ test('Node test runner resolves @/ alias without explicit .ts extension and disc
   assert.ok(discovered.length >= 56);
 });
 
-test('route-matrix.md defines the exact 22 product routes', () => {
-  const routes = extractRoutesFromMatrix(fs.readFileSync(matrixPath, 'utf8'));
-  assert.deepEqual(routes, [
-    '/login',
-    '/cadastro',
-    '/recuperar-senha',
-    '/perfil',
-    '/usuarios',
-    '/turmas',
-    '/alunos',
-    '/alunos/perfil',
-    '/disciplinas',
-    '/disciplinas/detalhes',
-    '/materiais',
-    '/questoes',
-    '/questionarios',
-    '/questionarios/criar',
-    '/questionarios/responder',
-    '/questionarios/resultado',
-    '/avisos',
-    '/calendario',
-    '/forum',
-    '/forum/topico',
-    '/frequencia',
-    '/'
-  ]);
+test('static export check covers the 22 product pages in src/app', () => {
+  const appRoutes = fs
+    .readdirSync(path.join(projectRoot, 'src', 'app'), { encoding: 'utf8', recursive: true })
+    .filter((file) => path.basename(file) === 'page.tsx')
+    .map((file) => `/${file.split(path.sep).slice(0, -1).join('/')}`);
+  assert.equal(productRoutes.length, 22);
+  assert.deepEqual([...productRoutes].sort(), appRoutes.sort());
 });
 
 test('checkStaticExport validates all 22 routes in a fixture and fails deterministically when any route is missing', async (t) => {
@@ -61,8 +41,7 @@ test('checkStaticExport validates all 22 routes in a fixture and fails determini
     await rm(tempOut, { recursive: true, force: true });
   });
 
-  const routes = extractRoutesFromMatrix(fs.readFileSync(matrixPath, 'utf8'));
-  for (const route of routes) {
+  for (const route of productRoutes) {
     const file =
       route === '/'
         ? path.join(tempOut, 'index.html')
@@ -71,19 +50,16 @@ test('checkStaticExport validates all 22 routes in a fixture and fails determini
     await writeFile(file, '<!doctype html><html><body>ok</body></html>', 'utf8');
   }
 
-  const ok = await checkStaticExport({ root: projectRoot, outDir: tempOut, matrixPath });
+  const ok = await checkStaticExport({ outDir: tempOut });
   assert.equal(ok.routes.length, 22);
 
   await rm(path.join(tempOut, 'disciplinas', 'detalhes.html'));
-  await assert.rejects(
-    () => checkStaticExport({ root: projectRoot, outDir: tempOut, matrixPath }),
-    /\/disciplinas\/detalhes/
-  );
+  await assert.rejects(() => checkStaticExport({ outDir: tempOut }), /\/disciplinas\/detalhes/);
 });
 
 test('checkStaticExport passes on the real out/ directory when built', async () => {
   const outDir = path.join(projectRoot, 'out');
   if (!fs.existsSync(outDir)) return;
-  const result = await checkStaticExport({ root: projectRoot, outDir, matrixPath });
+  const result = await checkStaticExport({ outDir });
   assert.equal(result.routes.length, 22);
 });

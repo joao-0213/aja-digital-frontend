@@ -5,6 +5,31 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const defaultRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+export const productRoutes = [
+  '/login',
+  '/cadastro',
+  '/recuperar-senha',
+  '/perfil',
+  '/usuarios',
+  '/turmas',
+  '/alunos',
+  '/alunos/perfil',
+  '/disciplinas',
+  '/disciplinas/detalhes',
+  '/materiais',
+  '/questoes',
+  '/questionarios',
+  '/questionarios/criar',
+  '/questionarios/responder',
+  '/questionarios/resultado',
+  '/avisos',
+  '/calendario',
+  '/forum',
+  '/forum/topico',
+  '/frequencia',
+  '/'
+];
+
 const forbidden = [
   '@aja.local.test',
   'AjaLocal-',
@@ -31,21 +56,6 @@ async function filesIn(directory) {
   return nested.flat();
 }
 
-export function extractRoutesFromMatrix(markdown) {
-  const sectionMatch = markdown.match(/## Cobertura das 22 rotas\r?\n([\s\S]*?)(?:\r?\n## |$)/);
-  if (!sectionMatch)
-    throw new Error('Seção "Cobertura das 22 rotas" não encontrada em docs/http/route-matrix.md.');
-  const routes = [];
-  for (const line of sectionMatch[1].split(/\r?\n/)) {
-    const rowMatch = line.match(/^\|\s*\d+\s*\|\s*`([^`]+)`/);
-    if (!rowMatch) continue;
-    const raw = rowMatch[1].split(/[?#]/)[0].trim();
-    const normalized = raw === '/' ? '/' : `/${raw.replace(/^\/+|\/+$/g, '')}`;
-    if (!routes.includes(normalized)) routes.push(normalized);
-  }
-  return routes;
-}
-
 function exportedCandidates(outDir, route) {
   if (route === '/') return [path.join(outDir, 'index.html')];
   const relative = route.replace(/^\/+/, '');
@@ -54,16 +64,12 @@ function exportedCandidates(outDir, route) {
 
 export async function checkStaticExport({
   root = defaultRoot,
-  outDir = path.join(root, 'out'),
-  matrixPath = path.join(root, 'docs', 'http', 'route-matrix.md')
+  outDir = path.join(root, 'out')
 } = {}) {
   assert.ok(await fsp.stat(outDir).catch(() => null), 'run npm run build before checking out/');
-  const matrix = await fsp.readFile(matrixPath, 'utf8');
-  const routes = extractRoutesFromMatrix(matrix);
-  assert.equal(routes.length, 22, `esperadas 22 rotas na matriz, encontradas ${routes.length}`);
 
   const missingRoutes = [];
-  for (const route of routes) {
+  for (const route of productRoutes) {
     const exists = exportedCandidates(outDir, route).some(
       (candidate) => fs.existsSync(candidate) && fs.statSync(candidate).isFile()
     );
@@ -87,7 +93,7 @@ export async function checkStaticExport({
     }
   }
   assert.deepEqual(findings, [], 'private fixture content must stay out of the static export');
-  return { fileCount: files.length, routes };
+  return { fileCount: files.length, routes: productRoutes };
 }
 
 const isDirectExecution =
