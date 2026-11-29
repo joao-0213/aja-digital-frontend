@@ -9,6 +9,7 @@ import { Button, Input, Skeleton } from '@/components/ui';
 import { useSession } from '@/providers/app-context';
 import { PrivacyNotice } from '@/features/privacy';
 import { toErrorMessage } from '@/lib/errors';
+import { HttpError } from '@/lib/http-client';
 
 type Mode = 'login' | 'register' | 'recover';
 
@@ -20,6 +21,8 @@ function AuthForm({ mode, token }: { mode: Mode; token: string | null }) {
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [confirmationResent, setConfirmationResent] = useState(false);
+  const [pendingConfirmationEmail, setPendingConfirmationEmail] = useState('');
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const confirming = mode === 'register' && !!token;
@@ -45,12 +48,39 @@ function AuthForm({ mode, token }: { mode: Mode; token: string | null }) {
         setMessage((await client.resetPassword(token!, password)).message);
       } else if (mode === 'login') {
         await client.login(email, password);
+        const loggedInUser = client.getSnapshot().user;
+        if (loggedInUser?.emailConfirmedAt === null) {
+          await client.logout().catch(() => {});
+          setPendingConfirmationEmail(loggedInUser.email);
+          setMessage(
+            `Seu e-mail (${loggedInUser.email}) ainda não foi confirmado. Confira sua caixa de entrada para ativar a conta e continuar.`
+          );
+          return;
+        }
         router.replace('/');
       } else if (mode === 'recover') {
         setMessage((await client.requestRecovery(email)).message);
       } else {
-        await client.register(name, email, password);
-        setMessage('Conta criada. Confira seu e-mail para confirmar a conta e continuar.');
+        const confirmationMessage =
+          'Se este e-mail puder ser cadastrado, enviaremos um link de confirmação. Confira sua caixa de entrada para continuar.';
+        try {
+          await client.register(name, email, password);
+          setMessage(confirmationMessage);
+        } catch (registerCause: unknown) {
+          const errorText =
+            registerCause instanceof Error ? registerCause.message : String(registerCause ?? '');
+          const isDuplicateEmail =
+            (registerCause instanceof HttpError &&
+              (registerCause.kind === 'conflict' || registerCause.status === 409)) ||
+            /already\s*registered|já\s*cadastrado|email.*(exists|in\s*use|taken|registered|cadastrado)/i.test(
+              errorText
+            );
+          if (isDuplicateEmail) {
+            setMessage(confirmationMessage);
+            return;
+          }
+          throw registerCause;
+        }
       }
     } catch (cause: unknown) {
       setError(toErrorMessage(cause, 'Não foi possível concluir. Tente novamente.'));
@@ -59,13 +89,16 @@ function AuthForm({ mode, token }: { mode: Mode; token: string | null }) {
     }
   };
   const requestConfirmation = async () => {
-    if (busy) return;
+    if (busy || confirmationResent) return;
+    const targetEmail = pendingConfirmationEmail || email;
+    if (!targetEmail) return;
     setBusy(true);
     setError('');
     try {
-      setMessage((await client.requestConfirmation(email)).message);
+      setMessage((await client.requestConfirmation(targetEmail)).message);
+      setConfirmationResent(true);
     } catch (cause: unknown) {
-      setError(toErrorMessage(cause, 'Não foi possível solicitar a confirmação.'));
+      setError(toErrorMessage(cause, 'Não foi possível reenviar a confirmação.'));
     } finally {
       setBusy(false);
     }
@@ -94,24 +127,36 @@ function AuthForm({ mode, token }: { mode: Mode; token: string | null }) {
               <div className="mb-6" />
             )}
             {message ? (
-              <div role="status" className="rounded-xl border border-emerald-100 bg-emerald-50 p-6">
-                <CheckCircle2 aria-hidden="true" className="mb-3 size-8 text-emerald-600" />
-                <p className="text-sm leading-6">{message}</p>
-                {mode === 'register' && !token && (
+              <div
+                role="status"
+                className={
+                  pendingConfirmationEmail
+                    ? 'rounded-xl border border-amber-200 bg-amber-50/70 p-6'
+                    : 'rounded-xl border border-emerald-100 bg-emerald-50 p-6'
+                }
+              >
+                <CheckCircle2
+                  aria-hidden="true"
+                  className={
+                    pendingConfirmationEmail
+                      ? 'mb-3 size-8 text-amber-600'
+                      : 'mb-3 size-8 text-emerald-600'
+                  }
+                />
+                <p className="text-sm leading-6 text-slate-800">{message}</p>
+                {((mode === 'register' && !token) || !!pendingConfirmationEmail) && (
                   <Button
+                    variant="secondary"
                     loading={busy}
+                    disabled={confirmationResent}
                     onClick={() => void requestConfirmation()}
-                    className="mt-4"
+                    className="mt-4 w-full"
                   >
-                    Solicitar confirmação de e-mail
+                    {confirmationResent
+                      ? 'E-mail de confirmação reenviado'
+                      : 'Reenviar e-mail de confirmação'}
                   </Button>
                 )}
-                <Link
-                  href="/login"
-                  className="mt-5 block font-bold text-brand-700 underline underline-offset-4 hover:text-brand-900"
-                >
-                  Voltar para o login
-                </Link>
               </div>
             ) : (
               <form
@@ -203,7 +248,21 @@ function AuthForm({ mode, token }: { mode: Mode; token: string | null }) {
               </p>
             )}
             <p className="mt-6 text-center text-sm text-slate-500">
-              {mode === 'login' ? (
+              {pendingConfirmationEmail ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPendingConfirmationEmail('');
+                    setMessage('');
+                    setError('');
+                    setConfirmationResent(false);
+                    setPassword('');
+                  }}
+                  className="font-bold text-brand-700 underline underline-offset-4 hover:text-brand-900"
+                >
+                  Voltar para o login
+                </button>
+              ) : mode === 'login' ? (
                 <>
                   Ainda não tem uma conta?{' '}
                   <Link

@@ -3,14 +3,92 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Menu } from 'lucide-react';
+import { MailCheck, Menu } from 'lucide-react';
 import { useSession } from '@/providers/app-context';
 import { Avatar, Button, Dialog, Skeleton, ErrorState } from '@/components/ui';
+import { toErrorMessage } from '@/lib/errors';
 import { cn } from '@/lib/utils';
 import { roleLabels } from '@/lib/labels';
 import { nav, navGroupsForRole, navLabelForRole } from './navigation';
 import { Logo } from '@/components/shared/logo';
 const publicRoutes = new Set(['/login', '/cadastro', '/recuperar-senha']);
+
+function EmailConfirmationGate({
+  email,
+  onResend,
+  onLogout
+}: {
+  email: string;
+  onResend: () => Promise<{ message: string }>;
+  onLogout: () => Promise<void>;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [resent, setResent] = useState(false);
+  const [notice, setNotice] = useState(
+    `Seu e-mail (${email}) ainda não foi confirmado. Confira sua caixa de entrada para ativar a conta e continuar.`
+  );
+  const [error, setError] = useState('');
+
+  const handleResend = async () => {
+    if (busy || resent) return;
+    setBusy(true);
+    setError('');
+    try {
+      const response = await onResend();
+      setNotice(response.message);
+      setResent(true);
+    } catch (cause: unknown) {
+      setError(toErrorMessage(cause, 'Não foi possível reenviar a confirmação.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="min-h-dvh bg-slate-50">
+      <main className="flex min-h-dvh flex-col justify-center px-4 py-10 sm:px-6">
+        <div className="mx-auto w-full max-w-md">
+          <div className="mb-6 flex items-center justify-between gap-3 px-1">
+            <Logo />
+            <span className="text-xs font-medium text-slate-500">Portal acadêmico</span>
+          </div>
+          <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm sm:p-8">
+            <h1 className="mb-6 text-2xl font-semibold tracking-tight text-slate-900 sm:text-[1.65rem]">
+              Confirmar e-mail
+            </h1>
+            <div role="status" className="rounded-xl border border-amber-200 bg-amber-50/70 p-6">
+              <MailCheck aria-hidden="true" className="mb-3 size-8 text-amber-600" />
+              <p className="text-sm leading-6 text-slate-800">{notice}</p>
+              <Button
+                variant="secondary"
+                loading={busy}
+                disabled={resent}
+                onClick={() => void handleResend()}
+                className="mt-4 w-full"
+              >
+                {resent ? 'E-mail de confirmação reenviado' : 'Reenviar e-mail de confirmação'}
+              </Button>
+            </div>
+            {error && (
+              <p role="alert" className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">
+                {error}
+              </p>
+            )}
+            <p className="mt-6 text-center text-sm text-slate-500">
+              <button
+                type="button"
+                onClick={() => void onLogout()}
+                className="font-bold text-brand-700 underline underline-offset-4 hover:text-brand-900"
+              >
+                Voltar para o login
+              </button>
+            </p>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
 
 export function AppShell({ children }: { children: ReactNode }) {
   const path = usePathname().replace(/\/$/, '') || '/';
@@ -57,6 +135,17 @@ export function AppShell({ children }: { children: ReactNode }) {
           Entrar
         </Link>
       </main>
+    );
+  if (user.emailConfirmedAt === null)
+    return (
+      <EmailConfirmationGate
+        email={user.email}
+        onResend={() => client.requestConfirmation(user.email)}
+        onLogout={async () => {
+          await client.logout().catch(() => {});
+          router.replace('/login');
+        }}
+      />
     );
   const role = user.role;
   const navigation = (compact = false, desktop = false) => (

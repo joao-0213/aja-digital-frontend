@@ -1,8 +1,8 @@
 'use client';
 
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { ArrowLeft, CalendarClock } from 'lucide-react';
+import { ArrowLeft, CalendarClock, FileDown } from 'lucide-react';
 import { useApp, useSession } from '@/providers/app-context';
 import {
   Avatar,
@@ -26,12 +26,14 @@ import { RecordConflict } from '@/components/shared/record-conflict';
 import { compareAttendanceRecords } from '../lib/attendance-comparison';
 import { attendanceKeys, useAttendanceApi } from '../hooks/use-attendance';
 import { useAttendanceSession } from '../hooks/use-attendance-session';
+import { AttendanceReportDialog } from './attendance-report-dialog';
 
 export function AttendancePage() {
   const { user, sessionKey } = useSession();
   const { notify } = useApp();
   const params = useSearchParams();
   const api = useAttendanceApi();
+  const [reportOpen, setReportOpen] = useState(false);
   const subjects = useHttpQuery(
     { sessionKey, key: attendanceKeys.subjects },
     useCallback((signal) => api.subjects(signal), [api]),
@@ -123,10 +125,18 @@ export function AttendancePage() {
         <ArrowLeft aria-hidden="true" className="size-4" />
         {requestedSubject ? 'Voltar à disciplina' : 'Voltar ao painel'}
       </LinkButton>
-      <PageHeading title="Registro de frequência" />
+      <PageHeading
+        title="Registro de frequência"
+        action={
+          <Button variant="secondary" onClick={() => setReportOpen(true)}>
+            <FileDown aria-hidden="true" className="size-4" />
+            Relatórios em PDF
+          </Button>
+        }
+      />
       <Card className="mb-6">
         <form
-          className="grid items-end gap-4 sm:grid-cols-2 xl:grid-cols-[1fr_180px_130px_auto]"
+          className="grid grid-cols-1 items-end gap-4 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_180px_130px_auto]"
           onSubmit={(event) => {
             event.preventDefault();
             session.load();
@@ -165,6 +175,7 @@ export function AttendancePage() {
             type="submit"
             loading={session.loading}
             disabled={!subjectId || !session.date || !session.time}
+            className="w-full sm:col-span-2 xl:col-span-1 xl:w-auto"
           >
             Carregar chamada
           </Button>
@@ -175,7 +186,7 @@ export function AttendancePage() {
           {session.error}
         </p>
       )}
-      <div className="grid items-start gap-6 xl:grid-cols-[320px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[320px_minmax(0,1fr)]">
         <Card padding="none" className="overflow-hidden">
           <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
@@ -308,12 +319,16 @@ export function AttendancePage() {
                 {students.map((student) => (
                   <div key={student.id} className="flex items-center gap-3 py-4">
                     <Avatar name={student.name} size="sm" />
-                    <span className="flex-1 text-sm font-medium">{student.name}</span>
-                    <Check
-                      label={session.records[student.id] ? 'Presente' : 'Ausente'}
-                      checked={session.records[student.id] ?? false}
-                      onChange={(value) => session.setStudentPresence(student.id, value)}
-                    />
+                    <span className="min-w-0 flex-1 break-words text-sm font-medium">
+                      {student.name}
+                    </span>
+                    <div className="shrink-0">
+                      <Check
+                        label={session.records[student.id] ? 'Presente' : 'Ausente'}
+                        checked={session.records[student.id] ?? false}
+                        onChange={(value) => session.setStudentPresence(student.id, value)}
+                      />
+                    </div>
                   </div>
                 ))}
               </div>
@@ -322,6 +337,7 @@ export function AttendancePage() {
               </p>
               <div className="mt-5 flex justify-end">
                 <Button
+                  className="w-full sm:w-auto"
                   disabled={
                     !students.length ||
                     !!session.conflictLesson ||
@@ -364,6 +380,12 @@ export function AttendancePage() {
           </Button>
         </div>
       </Dialog>
+      <AttendanceReportDialog
+        open={reportOpen}
+        onClose={() => setReportOpen(false)}
+        subjects={available}
+        defaultSubjectId={subjectId}
+      />
     </>
   );
 }

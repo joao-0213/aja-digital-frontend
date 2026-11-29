@@ -93,25 +93,26 @@ export function ActivityDetails({
       </LinkButton>
 
       <header className="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-        <div className="relative flex flex-wrap items-start justify-between gap-4 bg-brand-50/75 px-5 py-6 text-brand-700 sm:px-7 sm:py-7">
-          <div className="relative z-10 flex min-w-0 flex-1 items-start gap-4">
+        <div className="relative flex flex-col gap-4 bg-brand-50/75 px-5 py-6 text-brand-700 sm:flex-row sm:items-start sm:justify-between sm:px-7 sm:py-7">
+          <div className="relative z-10 flex min-w-0 items-start gap-4 sm:flex-1">
             <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-white/90 text-brand-600 shadow-xs ring-1 ring-black/5">
               <HeroIcon aria-hidden="true" className="size-7" strokeWidth={1.75} />
             </div>
-            <div className="min-w-0">
-              <p className="mb-1 text-xs font-semibold tracking-wide text-brand-700 [overflow-wrap:anywhere]">
+            <div className="min-w-0 flex-1">
+              <p className="mb-1 break-words text-xs font-semibold tracking-wide text-brand-700">
                 {eyebrow}
               </p>
-              <h1 className="text-2xl font-semibold tracking-tight text-slate-900 [overflow-wrap:anywhere] sm:text-3xl">
+              <h1 className="break-words text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
                 {activity.title}
               </h1>
             </div>
           </div>
           {canManage && (
-            <div className="relative z-10">
+            <div className="relative z-10 sm:shrink-0">
               <LinkButton
                 secondary
                 href={`/questionarios/criar?id=${encodeURIComponent(activity.id)}`}
+                className="w-full sm:w-auto"
               >
                 <Pencil aria-hidden="true" className="size-4" />
                 Editar atividade

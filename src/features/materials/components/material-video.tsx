@@ -1,68 +1,52 @@
 'use client';
 
 import { useState } from 'react';
-import { Button } from '@/components/ui';
+import { ExternalLink } from 'lucide-react';
 import { videoSource } from '@/lib/material-video';
 
 export function MaterialVideo({ url, title }: { url?: string; title: string }) {
   const source = videoSource(url ?? '');
-  const [active, setActive] = useState(false);
   const [failed, setFailed] = useState(false);
-  return (
-    <section
-      aria-label="Vídeo de apoio"
-      className="space-y-4 border-b border-slate-200 bg-slate-50 p-6"
-    >
-      <p className="text-sm leading-6 text-slate-600">
-        Vídeo de fonte externa. Ao carregar ou abrir a fonte, você acessa o serviço do provedor,
-        sujeito às suas regras de privacidade. Não há hospedagem de vídeo na plataforma.
-      </p>
-      {source ? (
-        <>
-          <a
-            href={source.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center font-bold text-brand-700 underline underline-offset-4 hover:text-brand-900"
-          >
-            Abrir vídeo (nova aba)
-          </a>
-          {source.embed && !failed ? (
-            <>
-              {!active ? (
-                <div>
-                  <Button variant="secondary" onClick={() => setActive(true)}>
-                    Carregar vídeo aqui
-                  </Button>
-                </div>
-              ) : (
-                <iframe
-                  title={`Vídeo: ${title}`}
-                  src={source.embed}
-                  allow="fullscreen; picture-in-picture"
-                  allowFullScreen
-                  referrerPolicy="no-referrer"
-                  onError={() => setFailed(true)}
-                  className="aspect-video w-full rounded-lg border border-slate-200"
-                />
-              )}
-            </>
-          ) : (
-            <p role="status" className="text-sm text-slate-600">
-              Incorporação indisponível. Use Abrir vídeo para acessar a fonte.
-            </p>
-          )}
-          <p className="text-xs leading-5 text-slate-500">
-            Se o provedor bloquear a reprodução ou exigir acesso, use Abrir vídeo. A plataforma não
-            verifica a disponibilidade externa.
-          </p>
-        </>
-      ) : (
-        <p role="status" className="text-sm text-slate-600">
-          Vídeo sem fonte disponível. Consulte o texto de apoio abaixo ou peça à equipe para
-          atualizar o endereço.
+
+  if (!source) {
+    return (
+      <section
+        aria-label="Vídeo de apoio"
+        className="border-b border-slate-200 bg-slate-50 px-6 py-4"
+      >
+        <p role="status" className="text-sm text-slate-500">
+          Vídeo indisponível.
         </p>
+      </section>
+    );
+  }
+
+  return (
+    <section aria-label="Vídeo de apoio" className="border-b border-slate-200 bg-slate-50">
+      {source.embed && !failed && (
+        <div className="bg-slate-950">
+          <iframe
+            title={`Vídeo: ${title}`}
+            src={source.embed}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowFullScreen
+            referrerPolicy="strict-origin-when-cross-origin"
+            onError={() => setFailed(true)}
+            className="block aspect-video w-full border-0"
+          />
+        </div>
       )}
+      <div className="flex items-center justify-end px-4 py-2.5 sm:px-6">
+        <a
+          href={source.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-brand-200 hover:bg-brand-50/40 hover:text-brand-700"
+        >
+          <ExternalLink aria-hidden="true" className="size-3.5" />
+          Abrir em outra aba
+        </a>
+      </div>
     </section>
   );
 }

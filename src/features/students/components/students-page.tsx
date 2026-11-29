@@ -226,9 +226,75 @@ export function StudentsPage() {
       ) : (
         <>
           <Card padding="none" className="overflow-hidden">
-            <h2 className="px-5 pt-5 font-semibold">Alunos vinculados — {schoolClass.name}</h2>
+            <h2 className="border-b border-slate-100 px-5 py-4 font-semibold">
+              Alunos vinculados — {schoolClass.name}
+            </h2>
+            {visible.length > 0 && (
+              <ul className="divide-y divide-slate-100 md:hidden" aria-label="Lista de alunos">
+                {visible.map((item) => {
+                  const record = item.enrollment;
+                  const attendanceSummary = item.attendance?.total
+                    ? item.attendance
+                    : classAttendance.data?.get(item.id);
+                  const enrollmentDateText = record?.legacy
+                    ? 'Matrícula anterior — data não registrada'
+                    : record?.enrolledAt
+                      ? brazilDateTimeLabel(record.enrolledAt)
+                      : 'Data não registrada';
+                  const attendanceText = attendanceSummary?.total
+                    ? `${Math.round((attendanceSummary.present / attendanceSummary.total) * 100)}% (${attendanceSummary.present}/${attendanceSummary.total})`
+                    : classAttendance.loading
+                      ? 'Carregando…'
+                      : 'Sem registro';
+
+                  return (
+                    <li key={item.id} className="space-y-3 p-4">
+                      <div className="flex items-start gap-3">
+                        <Avatar name={item.name} />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <p className="break-words text-sm font-semibold text-slate-900">
+                              {item.name}
+                            </p>
+                            <Badge tone={record?.status === 'ended' ? 'neutral' : 'green'}>
+                              {record ? labels[record.status] : 'Histórico'}
+                            </Badge>
+                          </div>
+                          <p className="mt-0.5 break-all text-xs text-slate-500">{item.email}</p>
+                        </div>
+                      </div>
+                      <dl className="grid grid-cols-2 gap-3 rounded-lg bg-slate-50 px-3 py-2.5 text-xs">
+                        <div>
+                          <dt className="text-slate-500">Vínculo</dt>
+                          <dd className="mt-0.5 font-medium text-slate-700">
+                            {enrollmentDateText}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-slate-500">Frequência</dt>
+                          <dd className="mt-0.5 font-semibold text-slate-800">{attendanceText}</dd>
+                        </div>
+                      </dl>
+                      <div className="flex flex-wrap items-center justify-end gap-2">
+                        <Link
+                          className="inline-flex min-h-10 items-center whitespace-nowrap px-2 text-sm font-bold text-brand-700 underline underline-offset-4 hover:text-brand-900"
+                          href={`/alunos/perfil?id=${encodeURIComponent(item.id)}`}
+                        >
+                          Ver perfil
+                        </Link>
+                        {user?.role === 'admin' && record?.status === 'active' && (
+                          <Button variant="ghost" onClick={() => openCommand('end', record)}>
+                            Encerrar vínculo
+                          </Button>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
             <div
-              className="relative overflow-x-auto"
+              className="relative hidden overflow-x-auto md:block"
               role="region"
               aria-label="Lista de alunos"
               tabIndex={0}

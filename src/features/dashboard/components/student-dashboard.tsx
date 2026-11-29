@@ -3,13 +3,13 @@
 import { useCallback } from 'react';
 import Link from 'next/link';
 import {
-  BookOpen,
   BookOpenCheck,
   CheckCircle2,
   ChevronRight,
   ClipboardCheck,
   ClipboardList,
-  FileUp
+  FileUp,
+  MessageSquare
 } from 'lucide-react';
 import { Badge, Card, Empty, Skeleton } from '@/components/ui';
 import { countLabel, dateLabel, percent } from '@/lib/utils';
@@ -24,6 +24,35 @@ import { useSession } from '@/providers/app-context';
 import { isStudentDashboard } from '../api';
 import { useDashboardApi } from '../hooks/use-dashboard';
 import { upcomingMeetings } from '../lib/upcoming-meetings';
+
+function SectionHeader({
+  id,
+  title,
+  href,
+  linkLabel
+}: {
+  id: string;
+  title: string;
+  href?: string;
+  linkLabel?: string;
+}) {
+  return (
+    <div className="mb-3 flex items-center justify-between gap-3">
+      <h2 id={id} className="text-base font-semibold tracking-tight text-slate-900">
+        {title}
+      </h2>
+      {href && linkLabel && (
+        <Link
+          href={href}
+          className="inline-flex items-center gap-0.5 text-xs font-semibold text-brand-700 transition-colors hover:text-brand-900"
+        >
+          {linkLabel}
+          <ChevronRight aria-hidden="true" className="size-3.5" />
+        </Link>
+      )}
+    </div>
+  );
+}
 
 export function StudentDashboard() {
   const { user, sessionKey } = useSession();
@@ -118,10 +147,12 @@ export function StudentDashboard() {
 
   return (
     <>
-      <header className="mb-7 flex flex-wrap items-start justify-between gap-3">
+      <header className="mb-6 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="mb-1 text-sm text-slate-500">Olá, {user?.name.split(' ')[0]}!</p>
-          <h1 className="text-3xl font-semibold tracking-tight">Meu painel</h1>
+          <p className="mb-0.5 text-sm text-slate-500">Olá, {user?.name.split(' ')[0]}!</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
+            Meu painel
+          </h1>
         </div>
       </header>
       <EnrollmentStatus />
@@ -142,126 +173,114 @@ export function StudentDashboard() {
         <>
           <section
             aria-label="Resumo dos estudos"
-            className="mb-6 grid grid-cols-3 gap-2 sm:mb-7 sm:gap-3"
+            className="mb-7 grid grid-cols-3 gap-2.5 sm:gap-4"
           >
-            <Card padding="compact" className="flex min-w-0 flex-col justify-between">
+            <Link
+              href="/materiais"
+              className="group flex min-w-0 flex-col justify-between rounded-xl border border-slate-200 bg-white p-3.5 transition-colors hover:border-brand-200 sm:p-4"
+            >
               <div>
                 <div className="flex items-start justify-between gap-1.5 sm:items-center sm:gap-2">
-                  <p className="min-w-0 text-[11px] leading-tight text-slate-500 sm:text-sm">
+                  <p className="min-w-0 text-[11px] font-medium leading-tight text-slate-500 sm:text-xs">
                     Materiais concluídos
                   </p>
                   <BookOpenCheck
                     aria-hidden="true"
-                    className="size-3.5 shrink-0 text-brand-600 sm:size-5"
+                    className="size-3.5 shrink-0 text-brand-600 sm:size-4"
                   />
                 </div>
-                <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-x-1 tabular-nums sm:mt-1">
-                  <p className="text-lg font-semibold sm:text-2xl">
+                <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-1 tabular-nums">
+                  <p className="text-lg font-semibold text-slate-900 sm:text-2xl">
                     {data.completedMaterials}
-                    <span className="text-xs font-normal text-slate-500 sm:text-base">
+                    <span className="text-xs font-normal text-slate-500 sm:text-sm">
                       {' '}
                       de {data.totalMaterials}
                     </span>
                   </p>
-                  <span className="text-[11px] font-semibold text-brand-700 sm:text-sm">
+                  <span className="text-[11px] font-semibold text-brand-700 sm:text-xs">
                     {materialsPct}%
                   </span>
                 </div>
-                <div
-                  className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100"
-                  aria-hidden="true"
-                >
-                  <div
-                    className="h-full rounded-full bg-brand-600 transition-all"
-                    style={{ width: `${materialsPct}%` }}
-                  />
-                </div>
               </div>
-              <Link
-                href="/materiais"
-                className="mt-2 inline-flex min-h-7 items-center text-[11px] font-bold leading-tight text-brand-700 underline underline-offset-4 hover:text-brand-900 sm:mt-2.5 sm:min-h-8 sm:text-sm"
+              <div
+                className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100"
+                aria-hidden="true"
               >
-                Materiais
-                <ChevronRight aria-hidden="true" className="size-3 shrink-0 sm:size-4" />
-              </Link>
-            </Card>
+                <div
+                  className="h-full rounded-full bg-brand-600 transition-all"
+                  style={{ width: `${materialsPct}%` }}
+                />
+              </div>
+            </Link>
 
-            <Card padding="compact" className="flex min-w-0 flex-col justify-between">
+            <Link
+              href="/questionarios"
+              className="group flex min-w-0 flex-col justify-between rounded-xl border border-slate-200 bg-white p-3.5 transition-colors hover:border-brand-200 sm:p-4"
+            >
               <div>
                 <div className="flex items-start justify-between gap-1.5 sm:items-center sm:gap-2">
-                  <p className="min-w-0 text-[11px] leading-tight text-slate-500 sm:text-sm">
+                  <p className="min-w-0 text-[11px] font-medium leading-tight text-slate-500 sm:text-xs">
                     Atividades concluídas
                   </p>
                   <CheckCircle2
                     aria-hidden="true"
-                    className="size-3.5 shrink-0 text-brand-600 sm:size-5"
+                    className="size-3.5 shrink-0 text-brand-600 sm:size-4"
                   />
                 </div>
-                <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-x-1 tabular-nums sm:mt-1">
-                  <p className="text-lg font-semibold sm:text-2xl">
+                <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-1 tabular-nums">
+                  <p className="text-lg font-semibold text-slate-900 sm:text-2xl">
                     {completedAssessments}
                     {totalAssessments > 0 && (
-                      <span className="text-xs font-normal text-slate-500 sm:text-base">
+                      <span className="text-xs font-normal text-slate-500 sm:text-sm">
                         {' '}
                         de {totalAssessments}
                       </span>
                     )}
                   </p>
                   {totalAssessments > 0 && (
-                    <span className="text-[11px] font-semibold text-brand-700 sm:text-sm">
+                    <span className="text-[11px] font-semibold text-brand-700 sm:text-xs">
                       {assessmentsPct}%
                     </span>
                   )}
                 </div>
-                <div
-                  className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100"
-                  aria-hidden="true"
-                >
-                  <div
-                    className="h-full rounded-full bg-brand-600 transition-all"
-                    style={{ width: `${assessmentsPct}%` }}
-                  />
-                </div>
               </div>
-              <Link
-                href="/questionarios"
-                className="mt-2 inline-flex min-h-7 items-center text-[11px] font-bold leading-tight text-brand-700 underline underline-offset-4 hover:text-brand-900 sm:mt-2.5 sm:min-h-8 sm:text-sm"
+              <div
+                className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100"
+                aria-hidden="true"
               >
-                Atividades
-                <ChevronRight aria-hidden="true" className="size-3 shrink-0 sm:size-4" />
-              </Link>
-            </Card>
+                <div
+                  className="h-full rounded-full bg-brand-600 transition-all"
+                  style={{ width: `${assessmentsPct}%` }}
+                />
+              </div>
+            </Link>
 
-            <Card padding="compact" className="flex min-w-0 flex-col justify-between">
+            <Link
+              href="/questionarios"
+              className="group flex min-w-0 flex-col justify-between rounded-xl border border-slate-200 bg-white p-3.5 transition-colors hover:border-brand-200 sm:p-4"
+            >
               <div>
                 <div className="flex items-start justify-between gap-1.5 sm:items-center sm:gap-2">
-                  <p className="min-w-0 text-[11px] leading-tight text-slate-500 sm:text-sm">
+                  <p className="min-w-0 text-[11px] font-medium leading-tight text-slate-500 sm:text-xs">
                     {pendingCount === 1 ? 'Atividade pendente' : 'Atividades pendentes'}
                   </p>
                   <ClipboardList
                     aria-hidden="true"
-                    className="size-3.5 shrink-0 text-brand-600 sm:size-5"
+                    className="size-3.5 shrink-0 text-brand-600 sm:size-4"
                   />
                 </div>
-                <p className="mt-1.5 text-lg font-semibold tabular-nums sm:mt-1 sm:text-2xl">
+                <p className="mt-2 text-lg font-semibold tabular-nums text-slate-900 sm:text-2xl">
                   {pendingCount}
                 </p>
-                <p className="mt-1 truncate text-[11px] text-slate-500 sm:text-xs">
-                  {pendingCount === 0
-                    ? 'Tudo em dia'
-                    : nextPendingParts
-                      ? `Próxima: ${nextPendingParts.date}`
-                      : 'Sem prazo definido'}
-                </p>
               </div>
-              <Link
-                href="/questionarios"
-                className="mt-2 inline-flex min-h-7 items-center text-[11px] font-bold leading-tight text-brand-700 underline underline-offset-4 hover:text-brand-900 sm:mt-2.5 sm:min-h-8 sm:text-sm"
-              >
-                Ver pendentes
-                <ChevronRight aria-hidden="true" className="size-3 shrink-0 sm:size-4" />
-              </Link>
-            </Card>
+              <p className="mt-2 truncate text-[11px] text-slate-500 sm:text-xs">
+                {pendingCount === 0
+                  ? 'Tudo em dia'
+                  : nextPendingParts
+                    ? `Próxima entrega: ${nextPendingParts.date}`
+                    : 'Sem prazo definido'}
+              </p>
+            </Link>
           </section>
 
           {!data.subjects.length ? (
@@ -270,21 +289,15 @@ export function StudentDashboard() {
               description="Quando sua matrícula em uma turma estiver ativa, as disciplinas, atividades e avisos aparecerão aqui."
             />
           ) : (
-            <div className="grid items-start gap-7 xl:grid-cols-[minmax(0,1fr)_340px]">
-              <div className="min-w-0 space-y-8">
+            <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_350px]">
+              <div className="min-w-0 space-y-6">
                 <section aria-labelledby="student-subjects">
-                  <div className="mb-3 flex items-center justify-between gap-3">
-                    <h2 id="student-subjects" className="text-lg font-semibold">
-                      Minhas disciplinas
-                    </h2>
-                    <Link
-                      href="/disciplinas"
-                      className="inline-flex min-h-11 items-center text-sm font-bold text-brand-700 underline underline-offset-4 hover:text-brand-900"
-                    >
-                      Ver todas
-                      <ChevronRight aria-hidden="true" className="size-4" />
-                    </Link>
-                  </div>
+                  <SectionHeader
+                    id="student-subjects"
+                    title="Minhas disciplinas"
+                    href="/disciplinas"
+                    linkLabel="Ver todas"
+                  />
                   <div className="grid gap-4 sm:grid-cols-2">
                     {data.subjects.map((subject) => {
                       const ids = subjectMaterials.data?.[subject.id];
@@ -307,18 +320,12 @@ export function StudentDashboard() {
                 </section>
 
                 <section aria-labelledby="student-deadlines">
-                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                    <h2 id="student-deadlines" className="text-lg font-semibold">
-                      Próximas entregas
-                    </h2>
-                    <Link
-                      href="/questionarios"
-                      className="inline-flex min-h-11 items-center text-sm font-bold text-brand-700 underline underline-offset-4 hover:text-brand-900"
-                    >
-                      Ver atividades
-                      <ChevronRight aria-hidden="true" className="size-4" />
-                    </Link>
-                  </div>
+                  <SectionHeader
+                    id="student-deadlines"
+                    title="Próximas entregas"
+                    href="/questionarios"
+                    linkLabel="Ver atividades"
+                  />
                   {pendingAssessments.length ? (
                     <div className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
                       {pendingAssessments.map((item) => {
@@ -332,8 +339,7 @@ export function StudentDashboard() {
                           item.subjectName,
                           item.kind === 'work'
                             ? 'Entrega de trabalho'
-                            : countLabel(item.questionCount, 'questão', 'questões'),
-                          item.required ? 'Obrigatória' : 'Opcional'
+                            : countLabel(item.questionCount, 'questão', 'questões')
                         ]
                           .filter(Boolean)
                           .join(' · ');
@@ -347,7 +353,7 @@ export function StudentDashboard() {
                           <Link
                             key={item.id}
                             href={`/questionarios/responder?id=${encodeURIComponent(item.id)}`}
-                            className="flex flex-col gap-3 px-4 py-4 transition-colors hover:bg-slate-50/80 sm:flex-row sm:items-center sm:gap-4"
+                            className="flex flex-col gap-3 px-4 py-3.5 transition-colors hover:bg-slate-50/80 sm:flex-row sm:items-center sm:gap-4"
                           >
                             {parts ? (
                               <div className="inline-flex w-fit shrink-0 items-baseline gap-1.5 rounded-lg border border-brand-100 bg-brand-50/70 px-2.5 py-1.5 sm:block sm:w-20 sm:text-center">
@@ -380,7 +386,7 @@ export function StudentDashboard() {
                               <p className="mt-1 text-xs text-slate-500">{meta}</p>
                             </div>
 
-                            <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-brand-700">
+                            <span className="inline-flex shrink-0 items-center gap-0.5 text-xs font-semibold text-brand-700">
                               {actionLabel}
                               <ChevronRight aria-hidden="true" className="size-4" />
                             </span>
@@ -390,10 +396,11 @@ export function StudentDashboard() {
                     </div>
                   ) : (
                     <Card>
-                      <div className="flex items-center gap-3">
-                        <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
-                          <CheckCircle2 aria-hidden="true" className="size-4" />
-                        </div>
+                      <div className="flex items-center gap-2.5">
+                        <CheckCircle2
+                          aria-hidden="true"
+                          className="size-5 shrink-0 text-emerald-600"
+                        />
                         <p className="text-sm text-slate-600">
                           Nenhuma entrega pendente. Você está em dia com suas atividades.
                         </p>
@@ -402,167 +409,143 @@ export function StudentDashboard() {
                   )}
                 </section>
 
-                {data.resume && (
-                  <section aria-labelledby="student-resume">
-                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                      <h2 id="student-resume" className="text-lg font-semibold">
-                        Continuar estudos
-                      </h2>
-                      <Link
-                        href="/materiais"
-                        className="inline-flex min-h-11 items-center text-sm font-bold text-brand-700 underline underline-offset-4 hover:text-brand-900"
-                      >
-                        Biblioteca
-                        <ChevronRight aria-hidden="true" className="size-4" />
-                      </Link>
-                    </div>
-                    <Link
-                      href={`/materiais?id=${encodeURIComponent(data.resume.id)}`}
-                      className="flex items-center gap-4 rounded-xl border border-slate-200 bg-white px-5 py-4 transition-colors hover:border-brand-200 hover:bg-brand-50/30"
-                    >
-                      <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
-                        <BookOpen aria-hidden="true" className="size-5" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <span className="block text-xs text-slate-500">
-                          Último material acessado
-                        </span>
-                        <span className="mt-0.5 block text-sm font-semibold text-slate-900 [overflow-wrap:anywhere]">
-                          {data.resume.title}
-                        </span>
-                      </div>
-                      <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-brand-700">
-                        Retomar
-                        <ChevronRight aria-hidden="true" className="size-4" />
-                      </span>
-                    </Link>
-                  </section>
-                )}
-
-                <section
-                  aria-labelledby="student-forum"
-                  className="border-t border-slate-200 pt-6"
-                >
-                  <div className="mb-2 flex items-center justify-between gap-3">
-                    <h2 id="student-forum" className="text-lg font-semibold">
-                      Dúvidas da turma
-                    </h2>
-                    <Link
-                      href="/forum"
-                      className="inline-flex min-h-11 items-center text-sm font-bold text-brand-700 underline underline-offset-4 hover:text-brand-900"
-                    >
-                      Abrir fórum
-                      <ChevronRight aria-hidden="true" className="size-4" />
-                    </Link>
-                  </div>
+                <section aria-labelledby="student-forum">
+                  <SectionHeader
+                    id="student-forum"
+                    title="Dúvidas da turma"
+                    href="/forum"
+                    linkLabel="Abrir fórum"
+                  />
                   {data.topics.length ? (
-                    <div className="divide-y divide-slate-200">
+                    <div className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
                       {data.topics.map((topic) => (
                         <Link
                           key={topic.id}
                           href={topic.href}
-                          className="block rounded-lg py-3 text-sm [overflow-wrap:anywhere] hover:bg-slate-100/70"
+                          className="flex items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-slate-50/80"
                         >
-                          <span className="font-medium text-slate-800">{topic.title}</span>
-                          <span className="mt-1 block text-xs text-slate-500">
-                            {countLabel(topic.replyCount, 'resposta', 'respostas')} ·{' '}
-                            {topic.subjectName}
-                          </span>
+                          <div className="flex min-w-0 flex-1 items-start gap-3">
+                            <MessageSquare
+                              aria-hidden="true"
+                              className="mt-0.5 size-4 shrink-0 text-slate-400"
+                            />
+                            <div className="min-w-0 flex-1">
+                              <p className="text-sm font-medium text-slate-900 [overflow-wrap:anywhere]">
+                                {topic.title}
+                              </p>
+                              <p className="mt-0.5 text-xs text-slate-500">{topic.subjectName}</p>
+                            </div>
+                          </div>
+                          <div className="flex shrink-0 items-center gap-2">
+                            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium tabular-nums text-slate-600">
+                              {countLabel(topic.replyCount, 'resposta', 'respostas')}
+                            </span>
+                            <ChevronRight aria-hidden="true" className="size-4 text-slate-400" />
+                          </div>
                         </Link>
                       ))}
                     </div>
                   ) : (
-                    <p className="py-3 text-sm text-slate-500">Nenhuma dúvida publicada.</p>
+                    <Card>
+                      <p className="text-sm text-slate-500">Nenhuma dúvida publicada.</p>
+                    </Card>
                   )}
-                  <Link
-                    href="/questoes"
-                    className="mt-3 inline-flex min-h-11 items-center text-sm font-bold text-brand-700 underline underline-offset-4 hover:text-brand-900"
-                  >
-                    Acessar banco de questões
-                    <ChevronRight aria-hidden="true" className="size-4" />
-                  </Link>
                 </section>
               </div>
 
-              <aside aria-label="Avisos e agenda" className="min-w-0 space-y-6">
-                <section aria-labelledby="student-notices" className="min-w-0">
-                  <div className="mb-3 flex items-center justify-between gap-3">
-                    <h2 id="student-notices" className="text-lg font-semibold">
-                      Avisos recentes
-                    </h2>
-                    <Link
-                      href="/avisos"
-                      className="inline-flex min-h-11 items-center text-sm font-bold text-brand-700 underline underline-offset-4 hover:text-brand-900"
-                    >
-                      Ver todos
-                      <ChevronRight aria-hidden="true" className="size-4" />
-                    </Link>
-                  </div>
-                  <div className="divide-y divide-brand-200 rounded-xl bg-brand-50 px-5">
-                    {data.announcements.map((notice) => (
-                      <article key={notice.id} className="py-5">
-                        <p className="mb-2 text-xs text-brand-700">
-                          {data.subjects.find((subject) => subject.id === notice.subjectId)?.name ??
-                            data.subjects.find((subject) => subject.classId === notice.classId)
-                              ?.className}{' '}
-                          · <time dateTime={notice.createdAt}>{dateLabel(notice.createdAt)}</time>
-                        </p>
-                        <h3 className="font-semibold leading-6 [overflow-wrap:anywhere]">
-                          {notice.title}
-                        </h3>
-                        <p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-600 [overflow-wrap:anywhere]">
-                          {notice.body}
-                        </p>
+              <aside aria-label="Agenda e avisos" className="min-w-0 space-y-6">
+                <section aria-labelledby="student-events" className="min-w-0">
+                  <SectionHeader
+                    id="student-events"
+                    title="Próximos encontros e prazos"
+                    href="/calendario"
+                    linkLabel="Ver calendário"
+                  />
+                  {events.length ? (
+                    <div className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
+                      {events.map((item) => (
                         <Link
-                          href={`/avisos#aviso-${notice.id}`}
-                          className="mt-2 inline-flex min-h-11 items-center text-sm font-bold text-brand-700 underline underline-offset-4 hover:text-brand-900"
+                          key={item.id}
+                          href={item.href}
+                          className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-slate-50/80"
                         >
-                          Ler aviso
-                          <ChevronRight aria-hidden="true" className="size-4" />
+                          <div className="w-11 shrink-0 rounded-lg border border-slate-200/80 bg-slate-50 py-1 text-center">
+                            <span className="block text-sm font-semibold leading-tight tabular-nums text-slate-900">
+                              {item.date.slice(-2)}
+                            </span>
+                            <span className="block text-[11px] leading-tight text-slate-500">
+                              {dateLabel(item.date, { month: 'short' }).replace(/\.$/, '')}
+                            </span>
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-sm font-medium text-slate-900">
+                              {item.title}
+                            </p>
+                            <p className="mt-0.5 text-xs text-slate-500">
+                              {item.time ?? 'Dia inteiro'} ·{' '}
+                              {item.source === 'announcement'
+                                ? 'Acontecimento'
+                                : 'Prazo de atividade'}
+                            </p>
+                          </div>
+                          <ChevronRight
+                            aria-hidden="true"
+                            className="size-4 shrink-0 text-slate-400"
+                          />
                         </Link>
-                      </article>
-                    ))}
-                    {!data.announcements.length && (
-                      <p className="py-5 text-sm text-slate-600">Nenhum aviso publicado.</p>
-                    )}
-                  </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <Card>
+                      <p className="text-sm text-slate-500">Nenhum encontro ou prazo futuro.</p>
+                    </Card>
+                  )}
                 </section>
-                <section aria-labelledby="student-events" className="px-1">
-                  <h2 id="student-events" className="mb-2 text-base font-semibold">
-                    Próximos encontros e prazos
-                  </h2>
-                  <div className="divide-y divide-slate-200">
-                    {events.map((item) => (
-                      <Link
-                        key={item.id}
-                        href={item.href}
-                        className="flex items-start gap-3 rounded-lg py-3.5 text-sm hover:bg-slate-100/70"
-                      >
-                        <div className="w-11 shrink-0 text-center">
-                          <span className="block text-lg font-semibold tabular-nums">
-                            {item.date.slice(-2)}
-                          </span>
-                          <span className="text-xs text-slate-500">
-                            {dateLabel(item.date, { month: 'short' })}
-                          </span>
-                        </div>
-                        <div className="min-w-0">
-                          <p className="font-medium text-slate-900 [overflow-wrap:anywhere]">
-                            {item.title}
-                          </p>
-                          <p className="mt-0.5 text-xs text-slate-500">
-                            {item.time ?? 'Dia inteiro'} ·{' '}
-                            {item.source === 'announcement'
-                              ? 'Acontecimento'
-                              : 'Prazo de atividade'}
-                          </p>
-                        </div>
-                      </Link>
-                    ))}
-                    {!events.length && (
-                      <p className="py-3 text-sm text-slate-500">Nenhum encontro ou prazo futuro.</p>
-                    )}
-                  </div>
+
+                <section aria-labelledby="student-notices" className="min-w-0">
+                  <SectionHeader
+                    id="student-notices"
+                    title="Avisos recentes"
+                    href="/avisos"
+                    linkLabel="Ver todos"
+                  />
+                  {data.announcements.length ? (
+                    <div className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
+                      {data.announcements.map((notice) => {
+                        const origin =
+                          data.subjects.find((subject) => subject.id === notice.subjectId)?.name ??
+                          data.subjects.find((subject) => subject.classId === notice.classId)
+                            ?.className;
+                        return (
+                          <Link
+                            key={notice.id}
+                            href={`/avisos#aviso-${notice.id}`}
+                            className="block px-4 py-3.5 transition-colors hover:bg-slate-50/80"
+                          >
+                            <p className="text-xs text-slate-500">
+                              {origin && (
+                                <span className="font-medium text-brand-700">{origin}</span>
+                              )}
+                              {origin ? ' · ' : ''}
+                              <time dateTime={notice.createdAt}>
+                                {dateLabel(notice.createdAt)}
+                              </time>
+                            </p>
+                            <h3 className="mt-1 text-sm font-semibold leading-5 text-slate-900 [overflow-wrap:anywhere]">
+                              {notice.title}
+                            </h3>
+                            <p className="mt-1 line-clamp-2 text-xs leading-5 text-slate-600 [overflow-wrap:anywhere]">
+                              {notice.body}
+                            </p>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <Card>
+                      <p className="text-sm text-slate-500">Nenhum aviso publicado.</p>
+                    </Card>
+                  )}
                 </section>
               </aside>
             </div>

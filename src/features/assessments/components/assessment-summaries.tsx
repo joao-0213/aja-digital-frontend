@@ -56,7 +56,7 @@ export function AssessmentSummaries({
   return (
     <section
       aria-label={`Atividades do módulo ${module.title}`}
-      className="border-t border-slate-100 px-5 py-4"
+      className="border-t border-slate-100 px-4 py-4 sm:px-5"
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h4 className="flex items-center gap-2 text-sm font-semibold">
@@ -121,13 +121,13 @@ export function AssessmentSummaries({
             return (
               <li
                 key={activity.id}
-                className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 p-3.5"
+                className="flex flex-col gap-3 rounded-xl border border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0 flex-1">
                   <div className="mb-1 flex flex-wrap items-center gap-2">
                     <Link
                       href={`/questionarios?id=${encodeURIComponent(activity.id)}`}
-                      className="min-w-0 font-medium text-slate-900 [overflow-wrap:anywhere] hover:text-brand-700"
+                      className="min-w-0 font-medium text-slate-900 break-words hover:text-brand-700"
                     >
                       {activity.title}
                     </Link>
@@ -147,15 +147,14 @@ export function AssessmentSummaries({
                       </Badge>
                     )}
                   </div>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs leading-5 text-slate-500">
                     {activity.kind === 'work'
                       ? 'Trabalho'
                       : countLabel(questionCount, 'questão', 'questões')}{' '}
-                    · {activity.required ? 'Obrigatória' : 'Opcional'} ·{' '}
-                    {deadlineLabel(activity.deadline)}
+                    · {deadlineLabel(activity.deadline)}
                   </p>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-3 sm:shrink-0 sm:border-t-0 sm:pt-0">
                   <Link
                     href={`/questionarios?id=${encodeURIComponent(activity.id)}`}
                     className="inline-flex min-h-10 items-center rounded-lg px-3 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"

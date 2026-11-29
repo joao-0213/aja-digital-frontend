@@ -127,8 +127,89 @@ export function UsersPage() {
         />
       ) : (
         <Card padding="none" className="overflow-hidden">
+          <ul className="divide-y divide-slate-100 md:hidden" aria-label="Lista de usuários e cargos">
+            {visibleItems.map((item) => {
+              const isSelf = item.id === user.id;
+              return (
+                <li key={item.id} className="space-y-3 p-4">
+                  <div className="flex items-start gap-3">
+                    <Avatar name={item.name} size="sm" />
+                    <div className="min-w-0 flex-1">
+                      <p className="break-words text-sm font-semibold text-slate-900">
+                        {item.name}
+                        {isSelf && (
+                          <span className="ml-1.5 text-xs font-normal text-slate-500">(você)</span>
+                        )}
+                      </p>
+                      <p className="mt-0.5 break-all text-xs text-slate-500">{item.email}</p>
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        <Badge tone={item.active === false ? 'neutral' : 'purple'}>
+                          {item.active === false ? 'Conta inativa' : roleLabels[item.role]}
+                        </Badge>
+                        {item.active !== false && item.emailConfirmedAt === null && (
+                          <Badge tone="amber">E-mail não confirmado</Badge>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  <Select
+                    label="Cargo global"
+                    aria-label={`Cargo de ${item.name}`}
+                    value={item.role}
+                    disabled={item.active === false || isSelf}
+                    title={
+                      isSelf
+                        ? 'Você não pode alterar o próprio cargo de administrador.'
+                        : undefined
+                    }
+                    onChange={(event) => {
+                      if (isSelf) return;
+                      open({
+                        action: 'role',
+                        record: item,
+                        nextRole: event.target.value as Role
+                      });
+                    }}
+                  >
+                    <option value="student">Aluno</option>
+                    <option value="teacher">Professor</option>
+                    <option value="admin">Administrador</option>
+                  </Select>
+                  {!isSelf && (
+                    <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-2.5">
+                      {item.active !== false && (
+                        <Button
+                          variant="ghost"
+                          aria-label={`Editar ${item.name}`}
+                          onClick={() => open({ action: 'edit', record: item })}
+                        >
+                          Editar
+                        </Button>
+                      )}
+                      {item.active !== false && (
+                        <Button
+                          variant="ghost"
+                          aria-label={`Inativar ${item.name}`}
+                          onClick={() => open({ action: 'deactivate', record: item })}
+                        >
+                          Inativar
+                        </Button>
+                      )}
+                      <Button
+                        variant="danger-ghost"
+                        aria-label={`Excluir ${item.name}`}
+                        onClick={() => open({ action: 'withdraw', record: item })}
+                      >
+                        Excluir
+                      </Button>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
           <div
-            className="overflow-x-auto"
+            className="hidden overflow-x-auto md:block"
             role="region"
             aria-label="Lista de usuários e cargos"
             tabIndex={0}

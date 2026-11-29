@@ -163,10 +163,10 @@ function SubjectContent({ id, materialsView }: { id: string; materialsView: bool
       </LinkButton>
       <header className="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
         <div
-          className="relative flex flex-wrap items-start justify-between gap-4 px-5 py-6 sm:px-7 sm:py-7"
+          className="relative flex flex-col gap-4 px-5 py-6 sm:flex-row sm:items-start sm:justify-between sm:px-7 sm:py-7"
           style={{ background: cover.background, color: cover.color }}
         >
-          <div className="relative z-10 flex min-w-0 flex-1 items-start gap-4">
+          <div className="relative z-10 flex min-w-0 items-start gap-4 sm:flex-1">
             <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-white/85 shadow-xs ring-1 ring-black/5">
               <SubjectIcon
                 aria-hidden="true"
@@ -175,26 +175,27 @@ function SubjectContent({ id, materialsView }: { id: string; materialsView: bool
                 strokeWidth={1.65}
               />
             </div>
-            <div className="min-w-0">
-              <p className="mb-1 text-xs font-semibold tracking-wide [overflow-wrap:anywhere]">
+            <div className="min-w-0 flex-1">
+              <p className="mb-1 break-words text-xs font-semibold tracking-wide">
                 {subject.className}
               </p>
-              <h1 className="text-2xl font-semibold tracking-tight text-slate-900 [overflow-wrap:anywhere] sm:text-3xl">
+              <h1 className="break-words text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
                 {subject.name}
               </h1>
               {subject.description && (
-                <p className="mt-1.5 max-w-2xl text-sm leading-6 text-slate-700 [overflow-wrap:anywhere]">
+                <p className="mt-1.5 max-w-2xl break-words text-sm leading-6 text-slate-700">
                   {subject.description}
                 </p>
               )}
             </div>
           </div>
           {canEdit && materialsView && (
-            <div className="relative z-10">
+            <div className="relative z-10 sm:shrink-0">
               <Button
                 variant={editing ? 'primary' : 'secondary'}
                 aria-pressed={editing}
                 onClick={() => setEditing(!editing)}
+                className="w-full sm:w-auto"
               >
                 <Pencil aria-hidden="true" className="size-4" />
                 {editing ? 'Concluir organização' : 'Organizar módulos'}
