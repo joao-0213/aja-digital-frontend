@@ -4,14 +4,19 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import { readConfig } from '../server/config.mjs';
 
-const packageJson = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+import { discoverTestFiles } from '../scripts/run-tests.mjs';
+
+const packageJson = JSON.parse(
+  fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')
+);
 
 test('default development commands use the configured API and keep JSON Server opt-in', () => {
   assert.match(packageJson.scripts.dev, /next dev/);
   assert.doesNotMatch(packageJson.scripts.dev, /server\/index\.mjs/);
   assert.doesNotMatch(packageJson.scripts['dev:full'], /dev-full\.mjs|server\/index\.mjs/);
   assert.equal(packageJson.scripts['dev:mock'], 'node scripts/dev-mock.mjs');
-  assert.match(packageJson.scripts.test, /tests\/dev-entrypoints\.test\.mjs/);
+  assert.equal(packageJson.scripts.test, 'node scripts/run-tests.mjs');
+  assert.ok(discoverTestFiles().includes('tests/dev-entrypoints.test.mjs'));
 });
 
 test('mock development launcher overrides an inherited gateway URL for Next', () => {
@@ -26,7 +31,10 @@ test('mock development launcher overrides an inherited gateway URL for Next', ()
   const source = launcher
     .replace(/^import \{ spawn \} from 'node:child_process';\r?\n/m, '')
     .replace(/^import \{ fileURLToPath \} from 'node:url';\r?\n/m, '')
-    .replace("const root = fileURLToPath(new URL('../', import.meta.url));", "const root = 'C:/frontend';");
+    .replace(
+      "const root = fileURLToPath(new URL('../', import.meta.url));",
+      "const root = 'C:/frontend';"
+    );
 
   vm.runInNewContext(source, {
     process: processStub,

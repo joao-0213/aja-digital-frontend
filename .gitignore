@@ -34,10 +34,15 @@ tmp/
 
 # Documentação interna e experimentos locais
 AGENTS.md
+/ARQUITETURA.md
+/ISSUES-ARQUITETURA.md
+/ISSUES-BACKEND.md
+/ISSUES-FRONTEND-HTTP.md
 /VALIDACAO.md
 /docs/*
 !/docs/http/
-!/docs/backend/
+/docs/http/*
+!/docs/http/openapi.json
 /tools/
 /public/brand/README.md
 
