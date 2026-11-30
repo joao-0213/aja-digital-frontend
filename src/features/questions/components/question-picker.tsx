@@ -1,8 +1,9 @@
 'use client';
 
+import { AuthenticatedImage } from '@/components/shared/authenticated-image';
 import { Badge, Button, Card } from '@/components/ui';
-import { countLabel } from '@/lib/utils';
 import { difficultyLabels } from '@/lib/labels';
+import { countLabel } from '@/lib/utils';
 import type { BankQuestion } from '../api';
 
 /** Selection exposes the public bank projection; assessment snapshots stay server-side. */
@@ -32,6 +33,7 @@ export function QuestionPicker({
             </span>
           </div>
           <p className="whitespace-pre-line leading-7 [overflow-wrap:anywhere]">{q.statement}</p>
+          {q.image && <AuthenticatedImage image={q.image} />}
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
             <span className="text-xs text-slate-400">
               {countLabel(q.options.length, 'alternativa', 'alternativas')} · Resposta única
