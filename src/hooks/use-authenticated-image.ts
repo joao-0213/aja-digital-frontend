@@ -10,7 +10,8 @@ export function useAuthenticatedImage(src: string | undefined | null) {
   const { client, sessionKey, resourceEpoch, status } = useSession();
   const files = useMemo(() => createFilesApi(client), [client]);
 
-  const match = src?.match(/^\/api\/v1\/files\/([^/]+)\/content$/);
+  // Core can return a full URL. Download the ID through the configured authenticated API.
+  const match = src?.match(/^(?:https?:\/\/[^/?#]+)?\/api\/v1\/files\/([^/?#]+)\/content$/);
   let fileId = '';
   try {
     fileId = match ? decodeURIComponent(match[1]) : '';
