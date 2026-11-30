@@ -135,11 +135,16 @@ export function createMaterialsApi(
       guard();
       return { module, subject: detail.subject };
     },
-    edit: (id: string, fields: MaterialEdit, expectedRevision: number) =>
-      client.request<MaterialDto>(`/materials/${encodeURIComponent(id)}`, {
+    edit: async (id: string, fields: MaterialEdit, expectedRevision: number) => {
+      const sessionKey = client.getSnapshot?.().sessionKey;
+      const saved = await client.request<MaterialDto>(`/materials/${encodeURIComponent(id)}`, {
         method: 'PATCH',
         json: { ...fields, expectedRevision }
-      }),
+      });
+      if (client.getSnapshot?.().sessionKey === sessionKey)
+        await client.invalidateQueries(materialComposerKey(saved.moduleId, id));
+      return saved;
+    },
     batch: async (command: MaterialBatch, intent: string, signal?: AbortSignal) => {
       const sessionKey = client.getSnapshot?.().sessionKey;
       const result = await client.request<MaterialPage>('/materials/batch', {

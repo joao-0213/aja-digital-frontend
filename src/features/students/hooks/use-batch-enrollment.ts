@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useReducer, useRef } from 'react';
+import { useUnsavedChanges } from '@/hooks/use-unsaved-changes';
 import { useApp, useSession } from '@/providers/app-context';
 import { countLabel } from '@/lib/utils';
 import {
@@ -68,6 +69,7 @@ export function useBatchEnrollment({
   const summary = useMemo(() => summarizeBatch(state.items), [state.items]);
   const busy = isBatchBusy(state.phase);
   const hasUnsavedWork = hasBatchUnsavedWork(state);
+  useUnsavedChanges(hasUnsavedWork || busy);
   const { queuedCount, pendingPreviewCount } = useMemo(
     () => countPendingPreview(state.items, summary),
     [state.items, summary]
@@ -80,16 +82,6 @@ export function useBatchEnrollment({
       sessionKey
     );
   }, [client, state.rawEmails, sessionKey]);
-
-  useEffect(() => {
-    if (!hasUnsavedWork && !busy) return;
-    const warn = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = '';
-    };
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [hasUnsavedWork, busy]);
 
   const clearDraft = () => client.clearDraft('students-fields', sessionKey);
 

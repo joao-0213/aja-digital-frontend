@@ -7,6 +7,7 @@ import { createHttpClient } from '@/lib/http-client';
 import { useStudyTools } from '@/features/materials';
 import { ToastRegion } from '@/components/shared/toast-region';
 import { useToasts } from '@/components/shared/use-toasts';
+import { UnsavedChangesProvider } from '@/hooks/use-unsaved-changes';
 
 // Preserve the existing consumer API while keeping composition separate from state.
 export { useApp } from '@/providers/app-context';
@@ -40,7 +41,7 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <SessionContext.Provider value={client}>
       <AppContext.Provider value={value}>
-        {children}
+        <UnsavedChangesProvider>{children}</UnsavedChangesProvider>
         <ToastRegion toasts={toasts} onDismiss={dismiss} />
       </AppContext.Provider>
     </SessionContext.Provider>

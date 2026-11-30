@@ -10,6 +10,7 @@ import { createStudyTools } from '../src/features/materials/lib/study-tools.ts';
 import {
   createMaterialsApi,
   type MaterialBatch,
+  type MaterialEdit,
   materialComposerKey
 } from '../src/features/materials/api.ts';
 import { createHttpQueryCache } from '../src/lib/http-query.ts';
@@ -75,6 +76,44 @@ test('reopening the composer after publishing uses the new module revision witho
   await publish('Primeiro material');
   await publish('Segundo material');
   assert.equal(revision, 3);
+});
+
+test('reopening a material editor loads the saved text and revision before the next edit', async () => {
+  const cache = createHttpQueryCache();
+  const sessionKey = 'teacher-session';
+  const key = materialComposerKey('mod1', 'material1');
+  cache.setSessionKey(sessionKey);
+  let saved = { id: 'material1', moduleId: 'mod1', content: 'Original', revision: 1 };
+  const api = createMaterialsApi({
+    invalidateQueries: cache.invalidateQueries,
+    request: async (path, options) => {
+      assert.equal(path, '/materials/material1');
+      if (options?.method !== 'PATCH') return { material: { ...saved } } as never;
+      const edit = options.json as MaterialEdit & { expectedRevision: number };
+      if (edit.expectedRevision !== saved.revision)
+        throw new HttpError('conflict', 'Resource changed or conflicts with current state');
+      saved = { ...saved, content: edit.content, revision: saved.revision + 1 };
+      return { ...saved } as never;
+    }
+  });
+  const load = (signal: AbortSignal) => api.read('material1', signal);
+  const editFromComposer = async (previousContent: string, content: string) => {
+    const unsubscribe = cache.subscribe(sessionKey, key, () => {});
+    try {
+      await cache.ensure(sessionKey, key, load);
+      const detail = cache.getSnapshot<Awaited<ReturnType<typeof load>>>(sessionKey, key).data;
+      assert.ok(detail);
+      const { material } = detail;
+      assert.equal(material.content, previousContent);
+      await api.edit(material.id, { title: 'Leitura', duration: 10, content }, material.revision);
+    } finally {
+      unsubscribe();
+    }
+  };
+  await editFromComposer('Original', 'Primeira edição');
+  await editFromComposer('Primeira edição', 'Segunda edição');
+  assert.equal(saved.content, 'Segunda edição');
+  assert.equal(saved.revision, 3);
 });
 
 test('publication validates the whole PDF selection before uploading and preserves invalid selection for correction', async () => {
