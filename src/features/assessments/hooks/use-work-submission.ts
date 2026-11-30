@@ -35,9 +35,27 @@ type SaveCommand = { key: string; attachments: SubmissionAttachment[] };
 type PatchCommand = { revision: number; attachments: SubmissionAttachment[] };
 const MAX_BYTES = 10 * 1024 * 1024;
 
+function createRandomId() {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
 async function digestFile(file: File) {
-  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', await file.arrayBuffer()));
-  return Array.from(hash, (value) => value.toString(16).padStart(2, '0')).join('');
+  const buffer = await file.arrayBuffer();
+  if (typeof crypto !== 'undefined' && crypto.subtle?.digest) {
+    const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', buffer));
+    return Array.from(hash, (value) => value.toString(16).padStart(2, '0')).join('');
+  }
+  const bytes = new Uint8Array(buffer);
+  let h1 = 0x811c9dc5;
+  let h2 = 0x01000193;
+  for (let i = 0; i < bytes.length; i++) {
+    h1 = Math.imul(h1 ^ bytes[i], 0x01000193);
+    h2 = Math.imul(h2 ^ bytes[i], 0x85ebca6b);
+  }
+  return `fallback:${bytes.length}:${(h1 >>> 0).toString(16).padStart(8, '0')}${(h2 >>> 0).toString(16).padStart(8, '0')}`;
 }
 
 export function useWorkSubmission({
@@ -142,8 +160,8 @@ export function useWorkSubmission({
           continue;
         }
         if (nextItems.length >= 5) throw new Error('Adicione até 5 arquivos e links no total.');
-        const id = `local:${crypto.randomUUID()}`;
-        const key = crypto.randomUUID();
+        const id = `local:${createRandomId()}`;
+        const key = createRandomId();
         nextItems.push({ kind: 'file', fileId: id, name: file.name });
         nextFiles[id] = file;
         nextUploads[id] = { key, name: file.name, size: file.size, type: file.type, digest };
@@ -274,7 +292,7 @@ export function useWorkSubmission({
             sessionKey
           );
         } else {
-          const command = { key: crypto.randomUUID(), attachments: structuredClone(resolved) };
+          const command = { key: createRandomId(), attachments: structuredClone(resolved) };
           prepareCommand.current = command;
           ambiguousPrepare.current = false;
           saved = await api.prepareSubmission(
@@ -447,7 +465,7 @@ export function useWorkSubmission({
     let saved = submission;
     if (isDirty) saved = await saveDraft(items);
     if (!saved || !current()) return;
-    const frozen = { revision: saved.revision, key: crypto.randomUUID() };
+    const frozen = { revision: saved.revision, key: createRandomId() };
     submitIntent.current = frozen;
     persistRecovery(saved.attachments, {}, saved.revision);
     await sendSubmit(frozen);

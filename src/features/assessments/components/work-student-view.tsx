@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import {
   Award,
   CalendarClock,
@@ -148,6 +148,8 @@ export function WorkStudentView({
   sessionId: string;
 }) {
   const w = useWorkSubmission({ activity, initialSubmission, userId, sessionId });
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [dragging, setDragging] = useState(false);
 
   if (!w.isAssigned)
     return (
@@ -232,6 +234,7 @@ export function WorkStudentView({
   }
 
   const fileInputDisabled = w.busy || !!w.conflict || w.frozenPending;
+  const hasUnsavedEdits = w.isDirty && (!!w.submission || w.items.length > 0 || !!w.link.trim());
 
   return (
     <Card className="space-y-5">
@@ -243,8 +246,8 @@ export function WorkStudentView({
             definitivo.
           </p>
         </div>
-        <Badge tone={w.isDirty ? 'amber' : w.submission ? 'blue' : 'neutral'}>
-          {w.isDirty
+        <Badge tone={hasUnsavedEdits ? 'amber' : w.submission ? 'blue' : 'neutral'}>
+          {hasUnsavedEdits
             ? 'Alterações não salvas'
             : w.submission
               ? `Rascunho · rev. ${w.submission.revision}`
@@ -282,35 +285,53 @@ export function WorkStudentView({
           >
             Adicionar arquivos
           </label>
-          <label
-            htmlFor="work-file-upload"
-            className={`flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-6 text-center transition-colors ${
+          <input
+            ref={fileInputRef}
+            id="work-file-upload"
+            type="file"
+            multiple
+            disabled={fileInputDisabled}
+            className="hidden"
+            onChange={(event) => {
+              const selected = Array.from(event.target.files ?? []);
+              event.target.value = '';
+              if (selected.length) void w.addFiles(selected);
+            }}
+          />
+          <button
+            type="button"
+            disabled={fileInputDisabled}
+            onClick={() => fileInputRef.current?.click()}
+            onDragOver={(event) => {
+              event.preventDefault();
+              if (!fileInputDisabled) setDragging(true);
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={(event) => {
+              event.preventDefault();
+              setDragging(false);
+              if (fileInputDisabled) return;
+              const dropped = Array.from(event.dataTransfer.files ?? []);
+              if (dropped.length) void w.addFiles(dropped);
+            }}
+            className={`flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-6 text-center transition-colors ${
               fileInputDisabled
                 ? 'cursor-not-allowed border-slate-200 bg-slate-50 text-slate-400'
-                : 'cursor-pointer border-slate-300 bg-slate-50/70 text-slate-600 hover:border-brand-400 hover:bg-brand-50/30'
+                : dragging
+                  ? 'cursor-pointer border-brand-500 bg-brand-50/60 text-brand-900'
+                  : 'cursor-pointer border-slate-300 bg-slate-50/70 text-slate-600 hover:border-brand-400 hover:bg-brand-50/30'
             }`}
           >
             <Upload aria-hidden="true" className="size-6 text-brand-600" />
             <div>
               <p className="text-sm font-semibold text-slate-800">
-                Clique para selecionar arquivos
+                Clique ou arraste arquivos para anexar
               </p>
               <p className="mt-0.5 text-xs text-slate-500">
                 Até 5 anexos no total · máximo de 10 MB por arquivo
               </p>
             </div>
-            <input
-              id="work-file-upload"
-              type="file"
-              multiple
-              disabled={fileInputDisabled}
-              className="sr-only"
-              onChange={(event) => {
-                void w.addFiles(Array.from(event.target.files ?? []));
-                event.target.value = '';
-              }}
-            />
-          </label>
+          </button>
         </div>
 
         {Object.entries(w.uploads)
@@ -375,7 +396,7 @@ export function WorkStudentView({
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
         <p role="status" className="text-xs text-slate-500">
-          {w.isDirty
+          {hasUnsavedEdits
             ? 'Alterações locais ainda não salvas.'
             : w.submission
               ? `Rascunho salvo · revisão ${w.submission.revision} · não enviado.`
