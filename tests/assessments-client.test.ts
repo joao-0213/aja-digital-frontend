@@ -50,9 +50,12 @@ test('assessment adapter encodes filters and IDs and separates draft, edit and p
     json: fields,
     headers: { 'Idempotency-Key': 'assessment-intent' }
   });
+  const editKey = new Headers(calls[3].options?.headers).get('Idempotency-Key');
+  assert.match(editKey ?? '', /^[0-9a-f-]{36}$/);
   assert.deepEqual(calls[3].options, {
     method: 'PATCH',
-    json: { ...fields, confirmResetDrafts: true, expectedRevision: 2 }
+    json: { ...fields, confirmResetDrafts: true, expectedRevision: 2 },
+    headers: { 'Idempotency-Key': editKey }
   });
   assert.deepEqual(calls[4].options, {
     method: 'POST',

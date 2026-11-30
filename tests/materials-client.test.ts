@@ -7,6 +7,12 @@ import { createHttpClient } from '../src/lib/http-client.ts';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { createStudyTools } from '../src/features/materials/lib/study-tools.ts';
+import {
+  createMaterialsApi,
+  type MaterialBatch,
+  materialComposerKey
+} from '../src/features/materials/api.ts';
+import { createHttpQueryCache } from '../src/lib/http-query.ts';
 
 const pdf = (name = 'a.pdf') => new File(['%PDF-1.4\nexample'], name, { type: 'application/pdf' });
 const input = () => ({
@@ -28,6 +34,48 @@ const fileMetadata = {
   status: 'staged' as const,
   downloadUrl: '/api/v1/files/f1/content'
 };
+
+test('reopening the composer after publishing uses the new module revision without a page reload', async () => {
+  const cache = createHttpQueryCache();
+  const sessionKey = 'teacher-session';
+  const key = materialComposerKey('mod1');
+  cache.setSessionKey(sessionKey);
+  let revision = 1;
+  const api = createMaterialsApi({
+    invalidateQueries: cache.invalidateQueries,
+    request: async (path, options) => {
+      if (path === '/modules/mod1') return { id: 'mod1', subjectId: 'subject1', revision } as never;
+      if (path === '/subjects/subject1') return { subject: { canManageContent: true } } as never;
+      assert.equal(path, '/materials/batch');
+      assert.equal((options?.json as MaterialBatch).expectedRevision, revision);
+      revision++;
+      return { items: [{ id: `material-${revision}` }], total: 1 } as never;
+    }
+  });
+  const load = (signal: AbortSignal) => api.context('mod1', signal);
+  const publish = async (title: string) => {
+    const unsubscribe = cache.subscribe(sessionKey, key, () => {});
+    await cache.ensure(sessionKey, key, load);
+    const context = cache.getSnapshot<Awaited<ReturnType<typeof load>>>(sessionKey, key).data!;
+    const publication = createMaterialPublication({
+      isCurrent: () => true,
+      upload: async () => assert.fail('No file to upload'),
+      discard: async () => assert.fail('No file to discard'),
+      batch: api.batch
+    });
+    try {
+      await publication.publish(
+        { ...input(), kind: 'lesson', title, files: [] },
+        context.module.revision!
+      );
+    } finally {
+      unsubscribe();
+    }
+  };
+  await publish('Primeiro material');
+  await publish('Segundo material');
+  assert.equal(revision, 3);
+});
 
 test('publication validates the whole PDF selection before uploading and preserves invalid selection for correction', async () => {
   let writes = 0;

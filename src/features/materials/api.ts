@@ -60,8 +60,12 @@ export interface MaterialEdit {
   videoUrl?: string;
 }
 
+export const materialComposerKey = (moduleId: string, materialId?: string) =>
+  ['materials', 'composer', moduleId, materialId ?? 'new'] as const;
+
 export function createMaterialsApi(
-  client: Pick<SessionClient, 'request'> & Partial<Pick<SessionClient, 'getSnapshot'>>
+  client: Pick<SessionClient, 'request' | 'invalidateQueries'> &
+    Partial<Pick<SessionClient, 'getSnapshot'>>
 ) {
   const files = createFilesApi(client);
   const fence = (signal?: AbortSignal) => {
@@ -136,13 +140,18 @@ export function createMaterialsApi(
         method: 'PATCH',
         json: { ...fields, expectedRevision }
       }),
-    batch: (command: MaterialBatch, intent: string, signal?: AbortSignal) =>
-      client.request<MaterialPage>('/materials/batch', {
+    batch: async (command: MaterialBatch, intent: string, signal?: AbortSignal) => {
+      const sessionKey = client.getSnapshot?.().sessionKey;
+      const result = await client.request<MaterialPage>('/materials/batch', {
         method: 'POST',
         json: command,
         headers: { 'Idempotency-Key': intent },
         signal
-      }),
+      });
+      if (client.getSnapshot?.().sessionKey === sessionKey)
+        await client.invalidateQueries(materialComposerKey(command.moduleId));
+      return result;
+    },
     reorder: (
       id: string,
       command: { expectedRevision: number; items: { id: string; expectedRevision: number }[] }

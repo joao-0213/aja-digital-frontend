@@ -41,7 +41,7 @@ function validateOccurrence(value) {
   fields(value, ['date', 'time', 'allDay'], ['date', 'allDay']);
   const parsed = typeof value.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value.date) ? new Date(`${value.date}T12:00:00Z`) : null;
   if (!parsed || !Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value.date || typeof value.allDay !== 'boolean') invalid('Informe uma data e duração válidas para o acontecimento.');
-  if (value.allDay ? 'time' in value : typeof value.time !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(value.time)) invalid('Informe o horário ou marque Dia inteiro.');
+  if (value.allDay ? value.time != null : typeof value.time !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(value.time)) invalid('Informe o horário ou marque Dia inteiro.');
   return value.allDay ? { date: value.date, allDay: true } : { date: value.date, time: value.time, allDay: false };
 }
 function validateAnnouncement(body, state, actor, existing) {

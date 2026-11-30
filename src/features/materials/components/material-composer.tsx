@@ -19,7 +19,12 @@ import { useHttpEditor } from '@/hooks/use-http-editor';
 import { videoSource } from '@/lib/material-video';
 import { brazilDateTimeLabel, countLabel } from '@/lib/utils';
 import type { TrailModule } from '@/models';
-import type { createMaterialsApi, MaterialDto, MaterialEdit } from '../api';
+import {
+  type createMaterialsApi,
+  type MaterialDto,
+  type MaterialEdit,
+  materialComposerKey
+} from '../api';
 import { useMaterialsApi } from '../hooks/use-materials';
 import {
   createMaterialPublication,
@@ -495,7 +500,7 @@ export function MaterialComposer({
   const { sessionKey } = useSession();
   const api = useMaterialsApi();
   const query = useHttpQuery(
-    { sessionKey, key: ['materials', 'composer', moduleId, materialId ?? 'new'] },
+    { sessionKey, key: materialComposerKey(moduleId, materialId) },
     useCallback(
       async (signal) => {
         if (materialId) {

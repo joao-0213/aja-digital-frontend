@@ -59,6 +59,28 @@ test('announcement API binds filters, create replay key, expected revision and w
   );
 });
 
+test('creating and editing an all-day notice sends explicit null time to Core', async () => {
+  const payloads: unknown[] = [];
+  const api = createAnnouncementsApi({
+    request: async (_path, options) => {
+      payloads.push(options?.json);
+      return {} as never;
+    }
+  });
+  const fields: AnnouncementFields = {
+    classId: 'c1',
+    subjectId: 's1',
+    title: 'Dia inteiro',
+    body: 'Evento de homologação',
+    notify: false,
+    occurrence: { date: '2031-06-20', allDay: true }
+  };
+  await api.create(fields, 'request-key-0001');
+  await api.edit('notice/1', fields, 3);
+  const wireFields = { ...fields, occurrence: { ...fields.occurrence, time: null } };
+  assert.deepEqual(payloads, [wireFields, { ...wireFields, expectedRevision: 3 }]);
+});
+
 test('announcement editor preserves text after a failed request and requires review before saving over a changed revision', async () => {
   const initial = { title: 'Título original', body: 'Rascunho', notify: true };
   const editor = createHttpEditor<typeof initial, { id: string; revision: number; title: string }>(

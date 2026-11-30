@@ -210,6 +210,7 @@ export function createAssessmentsApi(client: AssessmentClient) {
     client.request<AssessmentStaff>(`/assessments/${encodeURIComponent(id)}`, {
       method: 'PATCH',
       json: { ...fields, expectedRevision: revision },
+      headers: { 'Idempotency-Key': crypto.randomUUID() },
       ...(signal ? { signal } : {})
     });
   const publish = (

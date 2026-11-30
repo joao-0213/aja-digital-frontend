@@ -277,7 +277,7 @@ test('class-wide announcements are filtered to the selected subject class in mur
     title: 'Aviso de outra turma',
     body: 'Teste de escopo',
     notify: false,
-    occurrence: { date: '2031-06-20', allDay: true }
+    occurrence: { date: '2031-06-20', time: null, allDay: true }
   });
   assert.equal(created.status, 201);
   const notice = await created.json();

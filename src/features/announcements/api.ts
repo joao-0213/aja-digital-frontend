@@ -37,6 +37,12 @@ export interface AnnouncementOptions {
   subjects: { id: string; classId: string; name: string; canManageContent: boolean }[];
 }
 
+function announcementPayload(fields: AnnouncementFields) {
+  return fields.occurrence?.allDay
+    ? { ...fields, occurrence: { ...fields.occurrence, time: null } }
+    : fields;
+}
+
 export function createAnnouncementsApi(client: Pick<SessionClient, 'request'>) {
   return {
     options: async (signal?: AbortSignal): Promise<AnnouncementOptions> => {
@@ -78,13 +84,13 @@ export function createAnnouncementsApi(client: Pick<SessionClient, 'request'>) {
     create: (fields: AnnouncementFields, key: string) =>
       client.request<AnnouncementDto>('/announcements', {
         method: 'POST',
-        json: fields,
+        json: announcementPayload(fields),
         headers: { 'Idempotency-Key': key }
       }),
     edit: (id: string, fields: AnnouncementFields, expectedRevision: number) =>
       client.request<AnnouncementDto>(`/announcements/${encodeURIComponent(id)}`, {
         method: 'PATCH',
-        json: { ...fields, expectedRevision }
+        json: { ...announcementPayload(fields), expectedRevision }
       }),
     withdraw: (id: string, expectedRevision: number) =>
       client.request<void>(`/announcements/${encodeURIComponent(id)}/withdraw`, {
