@@ -322,7 +322,7 @@ export function QuestionBank() {
                 <Badge tone="purple">{detail.data.subject}</Badge>
                 <Badge>{detail.data.topic}</Badge>
               </div>
-              <p className="mb-5 leading-7 [overflow-wrap:anywhere]">{detail.data.statement}</p>
+              <p className="whitespace-pre-line mb-5 leading-7 [overflow-wrap:anywhere]">{detail.data.statement}</p>
               {detail.data.image && <AuthenticatedImage image={detail.data.image} />}
               <div className="space-y-2" role="radiogroup" aria-label="Alternativas">
                 {detail.data.options.map((option, index) => (

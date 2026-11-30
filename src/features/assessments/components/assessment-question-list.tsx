@@ -113,7 +113,7 @@ export function AssessmentQuestionList({
                   </Button>
                 </div>
               </div>
-              <p className="leading-7 [overflow-wrap:anywhere]">{question.statement}</p>
+              <p className="whitespace-pre-line leading-7 [overflow-wrap:anywhere]">{question.statement}</p>
               <AuthenticatedImage image={question.image} className="my-4 max-h-72 max-w-full" />
               <ol className="mt-4 space-y-2">
                 {question.options.map((option, optionIndex) => (

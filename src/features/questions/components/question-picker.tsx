@@ -31,7 +31,7 @@ export function QuestionPicker({
               {q.institution} · {q.year}
             </span>
           </div>
-          <p className="leading-7 [overflow-wrap:anywhere]">{q.statement}</p>
+          <p className="whitespace-pre-line leading-7 [overflow-wrap:anywhere]">{q.statement}</p>
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
             <span className="text-xs text-slate-400">
               {countLabel(q.options.length, 'alternativa', 'alternativas')} · Resposta única

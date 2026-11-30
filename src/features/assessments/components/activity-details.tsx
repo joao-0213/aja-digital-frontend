@@ -225,7 +225,7 @@ export function ActivityDetails({
                         {index + 1}
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm leading-6 text-slate-800 [overflow-wrap:anywhere]">
+                        <p className="whitespace-pre-line text-sm leading-6 text-slate-800 [overflow-wrap:anywhere]">
                           {question.statement}
                         </p>
                         <p className="mt-1 text-xs text-slate-500">
