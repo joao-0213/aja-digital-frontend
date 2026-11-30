@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import jsonServer from 'json-server';
 import { generateSeed } from './seed.mjs';
+import { atomicPersist } from './transaction-store.mjs';
 
 export const runtimeRoot = fileURLToPath(new URL('./runtime/', import.meta.url));
 
@@ -26,6 +27,9 @@ export function openRepository(directory = runtimeRoot, options = {}) {
   // Fail closed on corruption: never silently replace existing work with fixtures.
   const data = JSON.parse(fs.readFileSync(filename, 'utf8'));
   if (!data || Array.isArray(data) || typeof data !== 'object') throw new Error('Base de execução inválida.');
+  if (options.upgradeSeed && ['aja-local-1', 'aja-local-2'].includes(data.meta?.seedVersion)) {
+    atomicPersist(filename, generateSeed({ previous: data, baseDate: options.baseDate }));
+  }
   const router = jsonServer.router(filename);
   return { db: router.db, filename };
 }

@@ -12,6 +12,7 @@ import { SessionContext } from '@/providers/app-context';
 export interface UseHttpQueryOptions {
   enabled?: boolean;
   keepPreviousData?: boolean;
+  refetchOnMount?: boolean;
 }
 
 /** Keep load stable with useCallback; include all result inputs in identity.key. */
@@ -25,6 +26,8 @@ export function useHttpQuery<T>(
     typeof enabledOrOptions === 'boolean' ? enabledOrOptions : (enabledOrOptions.enabled ?? true);
   const keepPreviousData =
     typeof enabledOrOptions === 'boolean' ? false : Boolean(enabledOrOptions.keepPreviousData);
+  const refetchOnMount =
+    typeof enabledOrOptions !== 'boolean' && Boolean(enabledOrOptions.refetchOnMount);
 
   const sessionClient = useContext(SessionContext);
   const fallbackCache = useMemo(() => createHttpQueryCache(), []);
@@ -50,8 +53,8 @@ export function useHttpQuery<T>(
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: serializedKey captures the canonical QueryKey
   useEffect(() => {
-    if (enabled) void cache.ensure(sessionKey, key, load);
-  }, [cache, sessionKey, serializedKey, load, enabled]);
+    if (enabled) void cache.ensure(sessionKey, key, load, { force: refetchOnMount });
+  }, [cache, sessionKey, serializedKey, load, enabled, refetchOnMount]);
 
   if (state.status === 'success' && state.data !== undefined) {
     previousRef.current = { sessionKey, data: state.data };

@@ -1,13 +1,13 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { once } from 'node:events';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { randomUUID } from 'node:crypto';
-import { once } from 'node:events';
+import test from 'node:test';
 import { createApp } from '../server/app.mjs';
-import { createTransactionStore } from '../server/transaction-store.mjs';
 import { openRepository } from '../server/repository.mjs';
+import { createTransactionStore } from '../server/transaction-store.mjs';
 import { canAccessSubject } from '../src/lib/access.ts';
 import { enrolledForLesson } from '../src/lib/enrollment.ts';
 
@@ -213,7 +213,7 @@ test('class code uniqueness, input validation and injected persistence failures 
     (
       await admin.call('/classes', {
         name: 'Duplicada',
-        code: ' hor-n ',
+        code: ' pinha-n ',
         year: 2031,
         shift: 'Noite'
       })
@@ -585,14 +585,14 @@ test('student detail excludes withdrawn records and withdrawn assessment or modu
   const { admin, store } = await fixture(t);
   let detail = await (await admin.call('/students/student')).json();
   assert.equal(detail.attempts.length, 1);
-  assert.equal(detail.submissions.length, 1);
+  assert.ok(detail.submissions.some((submission) => submission.id === 'submission-waiting'));
   await store.transact((s) => {
     s.attempts.find((a) => a.id === 'attempt-sent').deletedAt = '2031-06-15T12:00:00Z';
     s.submissions.find((v) => v.id === 'submission-waiting').deletedAt = '2031-06-15T12:00:00Z';
   });
   detail = await (await admin.call('/students/student')).json();
   assert.equal(detail.attempts.length, 0);
-  assert.equal(detail.submissions.length, 0);
+  assert.ok(detail.submissions.every((submission) => submission.id !== 'submission-waiting'));
   await store.transact((s) => {
     delete s.attempts.find((a) => a.id === 'attempt-sent').deletedAt;
     delete s.submissions.find((v) => v.id === 'submission-waiting').deletedAt;
@@ -601,7 +601,7 @@ test('student detail excludes withdrawn records and withdrawn assessment or modu
   });
   detail = await (await admin.call('/students/student')).json();
   assert.equal(detail.attempts.length, 0);
-  assert.equal(detail.submissions.length, 0);
+  assert.ok(detail.submissions.every((submission) => submission.assessmentId !== 'work1'));
   await store.transact((s) => {
     delete s.assessments.find((a) => a.id === 'quiz-closed').deletedAt;
     delete s.assessments.find((a) => a.id === 'work1').deletedAt;
@@ -609,9 +609,10 @@ test('student detail excludes withdrawn records and withdrawn assessment or modu
   });
   detail = await (await admin.call('/students/student')).json();
   assert.equal(detail.attempts.length, 0);
-  assert.equal(detail.submissions.length, 0);
-  assert.equal((await store.read()).attempts.length, 2);
-  assert.equal((await store.read()).submissions.length, 2);
+  assert.ok(detail.submissions.every((submission) => submission.assessmentId !== 'work1'));
+  const stored = await store.read();
+  assert.equal(stored.attempts.filter((a) => a.userId === 'student').length, 2);
+  assert.ok(stored.submissions.some((s) => s.id === 'submission-waiting'));
 });
 
 test('undocumented user reactivation stays unavailable and never restores an inactive account', async (t) => {

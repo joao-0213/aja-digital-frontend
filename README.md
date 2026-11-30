@@ -40,6 +40,14 @@ npm run check:export
 
 Os testes usam `node:test`. `typecheck` gera os tipos de rota do Next antes do TypeScript.
 
+## Demonstração da API local
+
+Ao iniciar `npm run dev:mock` ou `npm run api`, a API acrescenta o currículo ao banco local da versão anterior e preserva as contas, senhas e atividades existentes. Pinha e Pinhão têm 12 disciplinas. Sapé tem uma disciplina pronta para receber a primeira aula e Grimpa permite consultar o histórico.
+
+A conta estudante da Pinha inclui presenças e faltas, redação corrigida, entrega com CSV e tópicos com JPG e WebP. O acervo do mock traz duas questões do Enem, uma delas ilustrada. O ambiente integrado carrega o lote completo.
+
+Use `student@aja.local.test` para acessar as atividades da Pinha, `lia@aja.local.test` para retomar o simulado de Física na Pinhão e `helena@aja.local.test` para corrigir Redação. As senhas iniciais dessas contas são, respectivamente, `AjaLocal-student-2031!`, `AjaLocal-lia-2031!` e `AjaLocal-helena-2031!`.
+
 ## Estrutura
 
 - `src/app/`: entradas de rota, metadados, layout e estados de carregamento/erro.

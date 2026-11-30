@@ -1,9 +1,9 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
+import { once } from 'node:events';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { once } from 'node:events';
+import test from 'node:test';
 import { createApp } from '../server/app.mjs';
 import { openRepository } from '../server/repository.mjs';
 import { createTransactionStore } from '../server/transaction-store.mjs';
@@ -56,12 +56,12 @@ test('acervo HTTP filtra antes da paginação e libera gabarito somente na prát
   assert.equal('explanation' in page.items[0], false);
   const detail = await (await call('/questions/q2')).json();
   assert.equal('correct' in detail, false);
-  assert.equal(detail.image.alt, 'Dois grupos com dois pontos cada.');
-  assert.equal((await call('/files/file-question/content')).status, 200);
+  assert.ok(detail.image.alt.length > 30);
+  assert.equal((await call('/files/file-enem-pratica/content')).status, 200);
   const result = await (await call('/questions/q2/practice', { choice: 1 })).json();
   assert.equal(result.isCorrect, true);
   assert.equal(result.correct, 1);
-  assert.equal((await call('/questions/q2/practice', { choice: 4 })).status, 422);
+  assert.equal((await call('/questions/q2/practice', { choice: 5 })).status, 422);
   assert.equal((await call('/questions/qa1')).status, 404);
   assert.equal((await call('/questions?difficulty=easy&difficulty=hard')).status, 422);
   assert.equal((await call('/questions?unexpected=x')).status, 422);
@@ -86,7 +86,7 @@ test('acervo HTTP filtra antes da paginação e libera gabarito somente na prát
   assert.equal((await call('/questions/private/practice', { choice: 0 })).status, 404);
   assert.equal((await call('/questions/q2')).status, 404);
   assert.equal((await call('/questions/q2/practice', { choice: 1 })).status, 404);
-  assert.equal((await call('/files/file-question/content')).status, 404);
+  assert.equal((await call('/files/file-enem-pratica/content')).status, 404);
   assert.equal((await (await call('/questions')).json()).total, 1);
   await store.transact((state) => {
     const template = state.questions[0];

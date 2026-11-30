@@ -1,0 +1,44 @@
+[
+  {
+    "id": "q1",
+    "enemId": "enem-2020-85053",
+    "subject": "Matemática",
+    "topic": "Média ponderada",
+    "difficulty": "easy",
+    "institution": "Inep (Enem)",
+    "year": 2020,
+    "statement": "Suponha que uma equipe de corrida de automóveis disponha de cinco tipos de pneu (I, II, III, IV, V), em que o fator de eficiência climática EC (índice que fornece o comportamento do pneu em uso, dependendo do clima) é apresentado:\n\n• EC do pneu I: com chuva 6, sem chuva 3;\n• EC do pneu II: com chuva 7, sem chuva –4;\n• EC do pneu III: com chuva –2, sem chuva 10;\n• EC do pneu IV: com chuva 2, sem chuva 8;\n• EC do pneu V: com chuva –6, sem chuva 7.\n\nO coeficiente de rendimento climático (CRC) de um pneu é calculado como a soma dos produtos dos fatores de EC, com ou sem chuva, pelas correspondentes probabilidades de se ter tais condições climáticas: ele é utilizado para determinar qual pneu deve ser selecionado para uma dada corrida, escolhendo-se o pneu que apresentar o maior CRC naquele dia. No dia de certa corrida, a probabilidade de chover era de 70% e o chefe da equipe calculou o CRC de cada um dos cinco tipos de pneu.\n\nO pneu escolhido foi",
+    "options": [
+      "I.",
+      "II.",
+      "III.",
+      "IV.",
+      "V."
+    ],
+    "correct": 0,
+    "explanation": "Pondere cada índice por 0,7 para chuva e 0,3 para tempo seco. Os resultados para I a V são 5,1, 3,7, 1,6, 3,8 e −2,1. O maior rendimento é o do pneu I."
+  },
+  {
+    "id": "q2",
+    "enemId": "enem-2019-54448",
+    "subject": "Matemática",
+    "topic": "Razões e proporções",
+    "difficulty": "easy",
+    "institution": "Inep (Enem)",
+    "year": 2019,
+    "statement": "Os exercícios físicos são recomendados para o bom funcionamento do organismo, pois aceleram o metabolismo e, em consequência, elevam o consumo de calorias. No gráfico, estão registrados os valores calóricos, em kcal, gastos em cinco diferentes atividades físicas, em função do tempo dedicado às atividades, contado em minuto.\n\nQual dessas atividades físicas proporciona o maior consumo de quilocalorias por minuto?",
+    "options": [
+      "I",
+      "II",
+      "III",
+      "IV",
+      "V"
+    ],
+    "correct": 1,
+    "explanation": "Divida as quilocalorias pelos minutos. As taxas são 2, aproximadamente 6,67, 6, 4 e aproximadamente 2,67 kcal/min. A maior é a da atividade II, mesmo que a III gaste mais calorias no total.",
+    "image": {
+      "src": "/api/v1/files/file-enem-pratica/content",
+      "alt": "Tempo em minutos e gasto em quilocalorias por atividade. I (10, 20), II (15, 100), III (20, 120), IV (25, 100) e V (30, 80)."
+    }
+  }
+]

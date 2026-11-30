@@ -1,13 +1,13 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { once } from 'node:events';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { randomUUID } from 'node:crypto';
-import { once } from 'node:events';
+import test from 'node:test';
 import { createApp } from '../server/app.mjs';
-import { createTransactionStore, atomicPersist } from '../server/transaction-store.mjs';
 import { openRepository } from '../server/repository.mjs';
+import { atomicPersist, createTransactionStore } from '../server/transaction-store.mjs';
 
 const origin = 'http://127.0.0.1:3000';
 async function fixture(t) {
@@ -79,14 +79,12 @@ test('subject summaries and detail expose only authorized context and counts, ne
   const list = await student.call('/subjects');
   assert.equal(list.status, 200);
   const page = await list.json();
+  assert.ok(page.items.length > 1);
+  assert.ok(page.items.every((s) => s.classId === 'c1' && s.className === 'Turma Pinha'));
+  const math = page.items.find((s) => s.id === 's1');
+  assert.equal(math.canManageContent, false);
   assert.deepEqual(
-    page.items.map((s) => s.id),
-    ['s1']
-  );
-  assert.equal(page.items[0].className, 'Turma Horizonte');
-  assert.equal(page.items[0].canManageContent, false);
-  assert.deepEqual(
-    page.items[0].teachers.map((a) => a.id),
+    math.teachers.map((a) => a.id),
     ['teacher-a', 'teacher-b']
   );
   const detail = await student.call('/subjects/s1');
@@ -313,7 +311,8 @@ test('visits merge only observed publication identities for the actor and propag
     key
   );
   assert.equal((await replay.json()).hasUpdates, false);
-  assert.equal((await (await a.call('/subjects')).json()).items[0].hasUpdates, false);
+  const subjects = (await (await a.call('/subjects')).json()).items;
+  assert.equal(subjects.find((s) => s.id === 's1').hasUpdates, false);
   await store.transact((s) => {
     s.announcements.push({
       ...s.announcements[0],

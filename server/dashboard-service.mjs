@@ -82,7 +82,7 @@ function visibleNotice(state, actor, notice, subjectIds) {
 }
 
 function buildDashboard(state, actor, now) {
-  const subjects = visibleSubjects(state, actor).filter(alive).sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+  const subjects = visibleSubjects(state, actor).filter(alive);
   const subjectIds = new Set(subjects.map(row => row.id));
   const classes = visibleClasses(state, actor).filter(alive);
   const classIds = new Set(classes.map(row => row.id));
@@ -97,7 +97,16 @@ function buildDashboard(state, actor, now) {
       ? actor.role === 'admin' || row.studentId === actor.id || row.email.toLowerCase() === actor.email.toLowerCase()
       : classIds.has(row.classId) && (!!row.enrolledAt || row.legacy === true)
   )).length;
-  const subjectRows = subjects.slice(0, 6).map(row => subjectDTO(state, actor, row));
+  const activeClasses = new Set(classes.filter(row => row.active).map(row => row.id));
+  const visits = new Map((state.visits ?? []).filter(row => row.userId === actor.id).map(row => {
+    const timestamp = Date.parse(row.seenAt ?? row.visitedAt);
+    return [row.subjectId, Number.isNaN(timestamp) ? -Infinity : timestamp];
+  }));
+  const subjectRows = subjects.sort((a, b) =>
+    (visits.get(b.id) ?? -Infinity) - (visits.get(a.id) ?? -Infinity) ||
+    Number(activeClasses.has(b.classId)) - Number(activeClasses.has(a.classId)) ||
+    a.name.toLowerCase().localeCompare(b.name.toLowerCase(), 'pt-BR') || a.id.localeCompare(b.id)
+  ).slice(0, 6).map(row => subjectDTO(state, actor, row));
   const common = {
     role: actor.role,
     subjects: subjectRows,

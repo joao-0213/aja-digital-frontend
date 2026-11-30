@@ -1,14 +1,14 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { once } from 'node:events';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { once } from 'node:events';
-import { randomUUID } from 'node:crypto';
+import test from 'node:test';
 import { createApp } from '../server/app.mjs';
-import { openRepository } from '../server/repository.mjs';
-import { createTransactionStore, atomicPersist } from '../server/transaction-store.mjs';
 import { fileBytes } from '../server/file-service.mjs';
+import { openRepository } from '../server/repository.mjs';
+import { atomicPersist, createTransactionStore } from '../server/transaction-store.mjs';
 
 const origin = 'http://127.0.0.1:3000';
 
@@ -113,10 +113,11 @@ test('activity draft captures ordered bank and private author snapshots and publ
   const create = await post(teacher, '/assessments', fields(), 'assessment-create-001');
   assert.equal(create.status, 201, await create.clone().text());
   const draft = await create.json();
+  const bankQuestion = (await store.read()).questions.find((question) => question.id === 'q1');
   assert.equal(draft.status, 'draft');
   assert.deepEqual(
     draft.questions.map((question) => question.statement),
-    ['Qual é a razão entre 4 e 2?', 'Uma questão restrita à atividade.']
+    [bankQuestion.statement, 'Uma questão restrita à atividade.']
   );
   assert.equal(draft.questions[0].correct, 0);
   assert.equal(draft.questions[1].correct, 1);
@@ -135,7 +136,6 @@ test('activity draft captures ordered bank and private author snapshots and publ
   );
   assert.equal((await student(`/assessments/${draft.id}`)).status, 404);
 
-  const bankQuestion = (await store.read()).questions.find((question) => question.id === 'q1');
   await store.transact((state) => {
     state.questions.find((question) => question.id === 'q1').statement =
       'O acervo foi alterado depois da cópia.';
@@ -178,7 +178,7 @@ test('assessment edits preserve current bank snapshots, capture newly included i
   });
   const original = await teacher(`/assessments/${first.id}`);
   assert.equal(original.status, 200, await original.clone().text());
-  assert.equal((await original.json()).questions[0].statement, 'Qual é a razão entre 4 e 2?');
+  assert.equal((await original.json()).questions[0].statement, first.questions[0].statement);
   const foreignAuthor = authored('reuse', first.questionIds[1]);
   const invalid = await teacher(
     `/assessments/${second.id}`,
@@ -536,16 +536,16 @@ test('assessment image snapshots remain readable after bank retirement only in a
       'assessment-image-snapshot'
     )
   ).json();
-  const file = (await store.read()).files.find((row) => row.id === 'file-question');
+  const file = (await store.read()).files.find((row) => row.id === 'file-enem-pratica');
   const sourceBytes = fileBytes(file);
   assert.equal((await teacher('/questions/q2')).status, 200);
-  assert.equal((await student('/files/file-question/content?disposition=inline')).status, 200);
+  assert.equal((await student('/files/file-enem-pratica/content?disposition=inline')).status, 200);
   await store.transact((state) => {
     state.questions.find((question) => question.id === 'q2').deletedAt = '2031-06-15T12:00:00Z';
   });
   assert.equal((await teacher('/questions/q2')).status, 404);
-  assert.equal((await student('/files/file-question/content?disposition=inline')).status, 404);
-  const draftOnly = await student('/files/file-question');
+  assert.equal((await student('/files/file-enem-pratica/content?disposition=inline')).status, 404);
+  const draftOnly = await student('/files/file-enem-pratica');
   assert.equal(draftOnly.status, 404);
   const published = await post(
     teacher,
@@ -554,15 +554,15 @@ test('assessment image snapshots remain readable after bank retirement only in a
     'assessment-image-publish'
   );
   assert.equal(published.status, 200);
-  const teacherImage = await teacher('/files/file-question/content?disposition=inline');
-  const studentImage = await student('/files/file-question/content?disposition=inline');
+  const teacherImage = await teacher('/files/file-enem-pratica/content?disposition=inline');
+  const studentImage = await student('/files/file-enem-pratica/content?disposition=inline');
   assert.equal(teacherImage.status, 200, await teacherImage.clone().text());
   assert.equal(studentImage.status, 200, await studentImage.clone().text());
   assert.deepEqual(Buffer.from(await studentImage.arrayBuffer()), sourceBytes);
-  assert.equal((await teacher('/files/file-question')).status, 200);
-  assert.equal((await outside('/files/file-question/content?disposition=inline')).status, 404);
+  assert.equal((await teacher('/files/file-enem-pratica')).status, 200);
+  assert.equal((await outside('/files/file-enem-pratica/content?disposition=inline')).status, 404);
   assert.equal(
-    (await unassignedTeacher('/files/file-question/content?disposition=inline')).status,
+    (await unassignedTeacher('/files/file-enem-pratica/content?disposition=inline')).status,
     404
   );
   const safeStudent = await (await student(`/assessments/${created.id}`)).json();

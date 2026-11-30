@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useMemo } from 'react';
-import { useSession } from '@/providers/app-context';
+import { useSession, useSessionClient } from '@/providers/app-context';
 import { useHttpQuery } from '@/hooks/use-http-query';
 import type { SubjectSummary } from '../api';
 import { useSubjectsApi } from './use-subjects';
@@ -9,6 +9,7 @@ import { useSubjectsApi } from './use-subjects';
 /** A visit is only acknowledged after the API commits the observed snapshot. */
 export function useSubjectVisit(subject: SubjectSummary | undefined) {
   const { sessionKey } = useSession();
+  const client = useSessionClient();
   const api = useSubjectsApi();
   const id = subject?.id ?? '';
   const signature = JSON.stringify(subject?.publicationIds ?? []);
@@ -17,10 +18,14 @@ export function useSubjectVisit(subject: SubjectSummary | undefined) {
   const visit = useHttpQuery(
     { sessionKey, key: ['subjects', 'visit', id, signature] },
     useCallback(
-      (signal) => api.markVisit(id, JSON.parse(signature) as string[], intent, signal),
-      [api, id, signature, intent]
+      async (signal) => {
+        const recorded = await api.markVisit(id, JSON.parse(signature) as string[], intent, signal);
+        if (!signal.aborted) void client.invalidateQueries(['dashboard']);
+        return recorded;
+      },
+      [api, client, id, signature, intent]
     ),
-    !!subject
+    { enabled: !!subject, refetchOnMount: true }
   );
   return {
     ...visit,

@@ -1,13 +1,13 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { once } from 'node:events';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { once } from 'node:events';
-import { randomUUID } from 'node:crypto';
+import test from 'node:test';
 import { createApp } from '../server/app.mjs';
-import { createTransactionStore } from '../server/transaction-store.mjs';
 import { openRepository } from '../server/repository.mjs';
+import { createTransactionStore } from '../server/transaction-store.mjs';
 
 const origin = 'http://127.0.0.1:3000';
 
@@ -107,6 +107,28 @@ test('dashboard endpoint gives staff only assigned subjects and bounded indicato
   );
 });
 
+test('dashboard orders subject visits per account and moves a reopened subject to the front', async (t) => {
+  let now = '2031-06-15T12:00:00Z';
+  const { client } = await fixture(t, { now: () => now });
+  const student = client();
+  const other = client();
+  await student.login('student');
+  await other.login('student-two');
+  const firstFour = async (actor) =>
+    (await (await actor.call('/me/dashboard')).json()).subjects.slice(0, 4).map((s) => s.id);
+
+  assert.equal((await firstFour(student))[0], 's1');
+  assert.equal(
+    (await student.call('/subjects/s-pinha-historia/visits', { publicationIds: [] })).status,
+    200
+  );
+  assert.deepEqual((await firstFour(student)).slice(0, 2), ['s-pinha-historia', 's1']);
+  assert.equal((await firstFour(other))[0], 's1');
+  now = '2031-06-15T12:01:00Z';
+  assert.equal((await student.call('/subjects/s1/visits', { publicationIds: [] })).status, 200);
+  assert.deepEqual((await firstFour(student)).slice(0, 2), ['s1', 's-pinha-historia']);
+});
+
 test('dashboard returns empty scoped collections for users with no class or teaching assignment', async (t) => {
   const { client, store } = await fixture(t);
   await store.transact((state) => {
@@ -188,7 +210,7 @@ test('a teacher publication appears in a student projection and keeps its origin
     title: 'Revisão ao vivo',
     body: 'A sala foi atualizada.',
     notify: false,
-    occurrence: { date: '2031-06-20', time: '18:30', allDay: false }
+    occurrence: { date: '2031-06-16', time: '18:30', allDay: false }
   });
   assert.equal(published.status, 201);
   const notice = await published.json();

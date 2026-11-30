@@ -5,7 +5,7 @@ import { createTransactionStore } from './transaction-store.mjs';
 
 try {
   const config = readConfig();
-  const { filename } = openRepository(config.testRuntime);
+  const { filename } = openRepository(config.testRuntime, { upgradeSeed: true });
   const store = createTransactionStore({ filename });
   const server = createApp({ ...config, store }).listen(config.port, '127.0.0.1', () => {
     process.stdout.write(`API pronta: http://127.0.0.1:${server.address().port}\n`);

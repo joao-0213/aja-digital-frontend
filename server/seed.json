@@ -1,3 +1,128 @@
 {
-  "meta": { "schemaVersion": 1, "seedVersion": "aja-local-1" }
+  "meta": {
+    "schemaVersion": 1,
+    "seedVersion": "aja-local-3"
+  },
+  "curriculum": [
+    {
+      "id": "matematica",
+      "name": "Matemática",
+      "color": "blue",
+      "icon": "calculator",
+      "area": "exatas",
+      "module": "Razões, unidades e escalas",
+      "lesson": "Do mapa à distância real",
+      "content": "Em um mapa de escala 1:25.000, cada centímetro representa 250 metros. Uma trilha de 6 cm mede 1,5 km. Refaça a conversão para uma trilha de 9 cm."
+    },
+    {
+      "id": "fisica",
+      "name": "Física",
+      "color": "blue",
+      "icon": "atom",
+      "area": "natureza",
+      "module": "Movimento e gráficos",
+      "lesson": "O trajeto do ônibus",
+      "content": "Um ônibus percorre 18 km em 30 minutos. Sua velocidade média é 36 km/h, pois meia hora corresponde a 0,5 h. Desenhe o gráfico posição × tempo para um trajeto uniforme com esses dados."
+    },
+    {
+      "id": "quimica",
+      "name": "Química",
+      "color": "violet",
+      "icon": "flask",
+      "area": "natureza",
+      "module": "Soluções e concentração",
+      "lesson": "A massa de sal no soro",
+      "content": "Uma solução contém 9 g de sal por litro. Uma amostra de 250 mL contém 2,25 g. Calcule a concentração após completar o volume da amostra com água até 500 mL."
+    },
+    {
+      "id": "biologia",
+      "name": "Biologia",
+      "color": "green",
+      "icon": "leaf",
+      "area": "natureza",
+      "module": "Ecologia da Mata de Araucárias",
+      "lesson": "Pinhões e dispersão de sementes",
+      "content": "A gralha-azul transporta e enterra pinhões. Parte dessas sementes pode germinar. Explique como essa interação influencia a regeneração da floresta e diferencie dispersão de polinização."
+    },
+    {
+      "id": "historia",
+      "name": "História",
+      "color": "amber",
+      "icon": "landmark",
+      "area": "humanas",
+      "module": "Cidadania no Brasil republicano",
+      "lesson": "Quem podia votar em 1891?",
+      "content": "A Constituição de 1891 excluía do alistamento eleitoral, entre outros grupos, as pessoas analfabetas. Relacione essa regra ao acesso desigual à escolarização e explique um limite da cidadania na Primeira República."
+    },
+    {
+      "id": "geografia",
+      "name": "Geografia",
+      "color": "green",
+      "icon": "globe",
+      "area": "humanas",
+      "module": "Urbanização e redes",
+      "lesson": "Deslocamentos na região metropolitana",
+      "content": "Uma estudante mora em Colombo e vai às aulas em Curitiba todos os dias. Identifique a mobilidade pendular e explique por que o deslocamento diário difere de uma migração definitiva."
+    },
+    {
+      "id": "portugues",
+      "name": "Língua Portuguesa",
+      "color": "violet",
+      "icon": "languages",
+      "area": "linguagens",
+      "module": "Argumentação e coesão",
+      "lesson": "O efeito de um conectivo",
+      "content": "Compare «O parque recebeu visitantes, mas a trilha fechou» com «O parque recebeu visitantes, por isso a trilha fechou». Identifique a relação de sentido criada em cada frase."
+    },
+    {
+      "id": "literatura",
+      "name": "Literatura",
+      "color": "amber",
+      "icon": "book",
+      "area": "linguagens",
+      "module": "Narrador e ponto de vista",
+      "lesson": "Quem conta a história?",
+      "content": "Em «Guardei o bilhete e esperei que ninguém percebesse», o narrador participa da ação. Reescreva o trecho em terceira pessoa e discuta quais informações sobre a personagem podem permanecer ocultas."
+    },
+    {
+      "id": "redacao",
+      "name": "Redação",
+      "color": "violet",
+      "icon": "book",
+      "area": "linguagens",
+      "module": "Do repertório à tese",
+      "lesson": "Um argumento sobre o acesso à cultura",
+      "content": "Duas pessoas moram à mesma distância de uma biblioteca, mas apenas uma dispõe de ônibus direto. Formule uma tese sobre acesso à cultura e explique como esse exemplo sustenta seu argumento."
+    },
+    {
+      "id": "ingles",
+      "name": "Inglês",
+      "color": "blue",
+      "icon": "languages",
+      "area": "linguagens",
+      "module": "Leitura de campanhas",
+      "lesson": "Uma campanha em duas frases",
+      "content": "Leia o cartaz «Bring your own bottle. Refill it here.» Identifique a ação pedida, o referente de «it» e uma pista que permite inferir onde o cartaz seria afixado."
+    },
+    {
+      "id": "filosofia",
+      "name": "Filosofia",
+      "color": "amber",
+      "icon": "graduation",
+      "area": "humanas",
+      "module": "Ética e argumentação",
+      "lesson": "Uma regra para todos?",
+      "content": "Uma aluna fura a fila para ganhar tempo. Compare justificar a ação pelas consequências e perguntar se a regra poderia valer para todos. Escreva uma objeção a uma das justificativas."
+    },
+    {
+      "id": "sociologia",
+      "name": "Sociologia",
+      "color": "green",
+      "icon": "landmark",
+      "area": "humanas",
+      "module": "Desigualdades e educação",
+      "lesson": "Tempo de estudo e trabalho",
+      "content": "Dois vestibulandos têm a mesma carga de aulas, mas um trabalha seis horas por dia. Diferencie a decisão individual das condições sociais ao explicar a diferença de tempo disponível para estudar."
+    }
+  ]
 }

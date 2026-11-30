@@ -1,9 +1,9 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
+import { once } from 'node:events';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { once } from 'node:events';
+import test from 'node:test';
 import { createApp } from '../server/app.mjs';
 import { openRepository } from '../server/repository.mjs';
 import { atomicPersist, createTransactionStore } from '../server/transaction-store.mjs';
@@ -147,7 +147,8 @@ test('student starts an assigned quiz with a private prompt snapshot and no answ
   assert.deepEqual(attempt.questionOrder, ['q1', 'qa1']);
   assert.deepEqual(attempt.answers, {});
   assert.equal(attempt.questions.length, 2);
-  assert.equal(attempt.questions[0].statement, 'Qual é a razão entre 4 e 2?');
+  const mathQuestion = (await store.read()).questions.find((q) => q.id === 'q1');
+  assert.equal(attempt.questions[0].statement, mathQuestion.statement);
   for (const question of attempt.questions) {
     assertSchemaObject('QuestionPrompt', question);
     assert.equal('correct' in question, false);
@@ -434,7 +435,7 @@ test('answer saves replace the complete map, reject IDs and indexes outside the 
   assert.equal(foreign.status, 422);
   const invalidChoice = await student(
     `/attempts/${attempt.id}/answers`,
-    { expectedRevision: attempt.revision, answers: { q1: 4 } },
+    { expectedRevision: attempt.revision, answers: { q1: 5 } },
     'PATCH'
   );
   assert.equal(invalidChoice.status, 422);
@@ -466,9 +467,9 @@ test('submission stores one server receipt and grade, reveals resolution only af
   const outside = await client('student');
   const assessment = await createPublishedQuiz(teacher);
   const attempt = await (await post(student, '/attempts', { assessmentId: assessment.id })).json();
-  assert.equal(attempt.questions[1].image.src, '/api/v1/files/file-question/content');
+  assert.equal(attempt.questions[1].image.src, '/api/v1/files/file-enem-pratica/content');
   assert.equal(
-    (await student('/files/file-question/content')).status,
+    (await student('/files/file-enem-pratica/content')).status,
     200,
     'attempt owner can fetch an authenticated prompt image'
   );
@@ -559,13 +560,13 @@ test('submission stores one server receipt and grade, reveals resolution only af
     'retired bank questions stay hidden from the current bank'
   );
   assert.equal(
-    (await student('/files/file-question/content')).status,
+    (await student('/files/file-enem-pratica/content')).status,
     200,
     'the authorized assessment snapshot retains its image after bank retirement'
   );
   const unassigned = await client('student-empty');
   assert.equal(
-    (await unassigned('/files/file-question/content')).status,
+    (await unassigned('/files/file-enem-pratica/content')).status,
     404,
     'image access does not expand beyond the assigned subject'
   );

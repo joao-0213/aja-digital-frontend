@@ -13,7 +13,10 @@ const STAGING_MS = 86400000;
 const hash = value => createHash('sha256').update(value).digest('hex');
 const invalid = message => { throw new HttpError(422, 'VALIDATION_ERROR', message); };
 const safeId = value => typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(value);
-const fixtureNames = new Set(['proporcoes.pdf', 'grupos.png']);
+const fixtureNames = new Set([
+  'proporcoes.pdf', 'grupos.png', 'reescrita.txt', 'enem-2019-54448.png',
+  'trajeto-onibus.jpg', 'plano-redacao.webp', 'trajeto-onibus.csv', 'redacao-alex.txt'
+]);
 
 export function fileBytes(file) {
   let bytes;

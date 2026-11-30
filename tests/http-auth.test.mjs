@@ -1,12 +1,12 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
+import { once } from 'node:events';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { once } from 'node:events';
+import test from 'node:test';
 import { createApp } from '../server/app.mjs';
-import { createTransactionStore } from '../server/transaction-store.mjs';
 import { openRepository } from '../server/repository.mjs';
+import { createTransactionStore } from '../server/transaction-store.mjs';
 
 const origin = 'http://127.0.0.1:3000';
 async function setup(t, options = {}) {
@@ -119,7 +119,7 @@ test('independent HTTP sessions login reload profile logout expiry and inactive-
   );
   const links = await (await alex.call('/me/enrollments')).json();
   assert.ok(links.items.every((e) => e.studentId === 'student'));
-  assert.equal(links.items.find((e) => e.classId === 'c1').className, 'Turma Horizonte');
+  assert.equal(links.items.find((e) => e.classId === 'c1').className, 'Turma Pinha');
   await store.transact((s) => {
     s.classes = s.classes.filter((c) => c.id !== 'c-closed');
   });

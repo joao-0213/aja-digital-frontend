@@ -68,10 +68,8 @@ export function StaffDashboard() {
   const activeClassIds = new Set(
     (data?.classes ?? []).filter((item) => item.active).map((item) => item.id)
   );
-  const activeSubjects = (data?.subjects ?? []).filter((subject) =>
-    activeClassIds.has(subject.classId)
-  );
-  const visibleSubjects = activeSubjects.length ? activeSubjects : (data?.subjects ?? []);
+  const activeSubjects = (data?.subjects ?? []).filter((subject) => subject.canManageContent);
+  const recentSubjects = data?.subjects.slice(0, 4) ?? [];
   const upcomingAssessments = sortByDeadlineAsc(data?.assessments ?? []).slice(0, 3);
   const isAdmin = user?.role === 'admin';
   const quickActions = isAdmin
@@ -94,14 +92,10 @@ export function StaffDashboard() {
         href="/disciplinas"
         linkLabel="Ver todas"
       />
-      {visibleSubjects.length ? (
+      {recentSubjects.length ? (
         <div className="grid gap-4 sm:grid-cols-2">
-          {visibleSubjects.slice(0, 4).map((subject) => (
-            <SubjectCard
-              key={subject.id}
-              subject={subject}
-              archived={!activeClassIds.has(subject.classId)}
-            />
+          {recentSubjects.map((subject) => (
+            <SubjectCard key={subject.id} subject={subject} archived={!subject.canManageContent} />
           ))}
         </div>
       ) : (
@@ -341,10 +335,7 @@ export function StaffDashboard() {
       )}
       {data && (
         <>
-          <section
-            aria-label="Indicadores"
-            className="mb-5 grid grid-cols-3 gap-2.5 sm:gap-4"
-          >
+          <section aria-label="Indicadores" className="mb-5 grid grid-cols-3 gap-2.5 sm:gap-4">
             <Link
               href="/alunos"
               className="group flex min-w-0 flex-col justify-between rounded-xl border border-slate-200 bg-white p-3.5 transition-colors hover:border-brand-200 sm:p-4"
@@ -413,9 +404,7 @@ export function StaffDashboard() {
                   </p>
                 </div>
                 <p className="mt-2 truncate text-[11px] text-slate-500 sm:text-xs">
-                  {data.pendingEnrollmentCount > 0
-                    ? 'Aguardando confirmação'
-                    : 'Nenhuma pendência'}
+                  {data.pendingEnrollmentCount > 0 ? 'Aguardando confirmação' : 'Nenhuma pendência'}
                 </p>
               </Link>
             ) : (

@@ -1,14 +1,14 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
-import http from 'node:http';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
+import fs from 'node:fs';
+import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
 import { createApp } from '../server/app.mjs';
 import { openRepository } from '../server/repository.mjs';
-import { createTransactionStore, atomicPersist } from '../server/transaction-store.mjs';
+import { atomicPersist, createTransactionStore } from '../server/transaction-store.mjs';
 
 const origin = 'http://127.0.0.1:3000';
 const pdf = fs.readFileSync(new URL('../server/fixtures/proporcoes.pdf', import.meta.url));
@@ -584,7 +584,7 @@ test('shared file mechanism enforces forum types, safely downloads free work for
     ).status,
     422
   );
-  assert.equal((await teacher.call('/files/file-question/content')).status, 200);
+  assert.equal((await teacher.call('/files/file-enem-pratica/content')).status, 200);
   await admin.call('/classes/c1/close', { expectedRevision: 1 });
   assert.equal((await student.call('/files/file-material/content')).status, 404);
   assert.equal((await teacher.call('/files/file-material/content')).status, 200);

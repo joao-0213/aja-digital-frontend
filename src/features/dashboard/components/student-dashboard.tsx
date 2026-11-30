@@ -82,7 +82,8 @@ export function StudentDashboard() {
     isStudent
   );
   const data = isStudentDashboard(dashboard.data) ? dashboard.data : undefined;
-  const subjectIdsKey = (data?.subjects ?? []).map((item) => item.id).join(',');
+  const subjects = data?.subjects.slice(0, 4) ?? [];
+  const subjectIdsKey = subjects.map((item) => item.id).join(',');
   const subjectMaterials = useHttpQuery(
     { sessionKey, key: ['dashboard', 'subject-materials', subjectIdsKey] },
     useCallback(
@@ -283,7 +284,7 @@ export function StudentDashboard() {
             </Link>
           </section>
 
-          {!data.subjects.length ? (
+          {!subjects.length ? (
             <Empty
               title="Nenhuma disciplina disponível"
               description="Quando sua matrícula em uma turma estiver ativa, as disciplinas, atividades e avisos aparecerão aqui."
@@ -299,7 +300,7 @@ export function StudentDashboard() {
                     linkLabel="Ver todas"
                   />
                   <div className="grid gap-4 sm:grid-cols-2">
-                    {data.subjects.map((subject) => {
+                    {subjects.map((subject) => {
                       const ids = subjectMaterials.data?.[subject.id];
                       const subjectProgress =
                         ids && ids.length > 0
@@ -527,9 +528,7 @@ export function StudentDashboard() {
                                 <span className="font-medium text-brand-700">{origin}</span>
                               )}
                               {origin ? ' · ' : ''}
-                              <time dateTime={notice.createdAt}>
-                                {dateLabel(notice.createdAt)}
-                              </time>
+                              <time dateTime={notice.createdAt}>{dateLabel(notice.createdAt)}</time>
                             </p>
                             <h3 className="mt-1 text-sm font-semibold leading-5 text-slate-900 [overflow-wrap:anywhere]">
                               {notice.title}
